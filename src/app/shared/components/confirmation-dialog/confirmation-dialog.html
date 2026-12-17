@@ -1,0 +1,29 @@
+<dialog
+  #dialog
+  class="confirmation-dialog"
+  aria-labelledby="confirmation-title"
+  aria-describedby="confirmation-message"
+  (cancel)="onCancel($event)"
+>
+  <div class="dialog-content">
+    <div class="dialog-icon" aria-hidden="true">
+      <svg lucideAlertTriangle></svg>
+    </div>
+
+    <div class="dialog-copy">
+      <h2 id="confirmation-title">{{ title() }}</h2>
+
+      <p id="confirmation-message">{{ message() }}</p>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="confirm-button" (click)="confirm()">
+        {{ confirmLabel() }}
+      </button>
+
+      <button type="button" class="cancel-button" autofocus (click)="cancel()">
+        {{ cancelLabel() }}
+      </button>
+    </div>
+  </div>
+</dialog>

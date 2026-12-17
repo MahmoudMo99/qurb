@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   LucideArrowLeft,
   LucideBookOpen,
   LucideCheck,
   LucideChevronLeft,
+  LucideClock,
   LucideMinus,
   LucidePlus,
   LucideRotateCcw,
@@ -13,6 +14,7 @@ import {
 import { HotToastService } from '@ngxpert/hot-toast';
 
 import { DailyWirdService } from '../../../../core/services/daily-wird';
+import { ConfirmationDialog } from '../../../../shared/components/confirmation-dialog/confirmation-dialog';
 
 @Component({
   selector: 'app-daily-wird',
@@ -26,6 +28,8 @@ import { DailyWirdService } from '../../../../core/services/daily-wird';
     LucidePlus,
     LucideRotateCcw,
     LucideSparkles,
+    LucideClock,
+    ConfirmationDialog,
   ],
   templateUrl: './daily-wird.html',
   styleUrl: './daily-wird.scss',
@@ -35,18 +39,44 @@ export class DailyWird {
   private readonly dailyWirdService = inject(DailyWirdService);
   private readonly toastService = inject(HotToastService);
 
-  readonly tasks = this.dailyWirdService.taskViews;
+  private readonly confirmationDialog = viewChild.required(ConfirmationDialog);
+
+  private resetConfirmationDayKey: string | null = null;
+
+  readonly prayerTasks = this.dailyWirdService.prayerTasks;
+  readonly rawatibTasks = this.dailyWirdService.rawatibTasks;
+  readonly wirdTasks = this.dailyWirdService.wirdTasks;
+
+  readonly completedPrayersCount = this.dailyWirdService.completedPrayersCount;
+  readonly totalPrayersCount = this.dailyWirdService.totalPrayersCount;
+  readonly prayersProgressPercentage = this.dailyWirdService.prayersProgressPercentage;
+
+  readonly completedRawatibRakats = this.dailyWirdService.completedRawatibRakats;
+  readonly totalRawatibRakats = this.dailyWirdService.totalRawatibRakats;
+  readonly rawatibProgressPercentage = this.dailyWirdService.rawatibProgressPercentage;
+
+  readonly completedWirdTasksCount = this.dailyWirdService.completedWirdTasksCount;
+  readonly totalWirdTasksCount = this.dailyWirdService.totalWirdTasksCount;
+  readonly wirdProgressPercentage = this.dailyWirdService.wirdProgressPercentage;
+
   readonly completedTasksCount = this.dailyWirdService.completedTasksCount;
   readonly totalTasksCount = this.dailyWirdService.totalTasksCount;
   readonly overallProgressPercentage = this.dailyWirdService.overallProgressPercentage;
   readonly hasProgress = this.dailyWirdService.hasProgress;
 
-  readonly todayLabel = new Intl.DateTimeFormat('ar-EG', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date());
+  readonly todayLabel = computed(() => {
+    const dayKey = this.dailyWirdService.currentDayKey();
+    const [year, month, day] = dayKey.split('-').map(Number);
+
+    const date = new Date(year, month - 1, day);
+
+    return new Intl.DateTimeFormat('ar-EG', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(date);
+  });
 
   increment(taskId: string, amount = 1): void {
     this.dailyWirdService.increment(taskId, amount);
@@ -64,8 +94,28 @@ export class DailyWird {
     this.dailyWirdService.resetTask(taskId);
   }
 
+  openResetConfirmation(): void {
+    if (!this.hasProgress()) return;
+
+    this.resetConfirmationDayKey = this.dailyWirdService.currentDayKey();
+
+    this.confirmationDialog().open();
+  }
+
   resetToday(): void {
-    this.dailyWirdService.resetToday();
+    const expectedDayKey = this.resetConfirmationDayKey;
+
+    this.resetConfirmationDayKey = null;
+
+    if (!expectedDayKey) return;
+
+    const wasReset = this.dailyWirdService.resetToday(expectedDayKey);
+
+    if (!wasReset) {
+      this.toastService.info('بدأ يوم جديد، لم يتم تصفير التقدم');
+      return;
+    }
+
     this.toastService.info('تم تصفير ورد اليوم');
   }
 }

@@ -1,95 +1,19 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 
+import { DAILY_WIRD_TASKS } from '../constants/wird-tasks';
 import { WirdProgress, WirdTask, WirdTaskView } from '../models/wird.model';
-
 @Injectable({ providedIn: 'root' })
 export class DailyWirdService {
   private readonly progressStoragePrefix = 'qurb_daily_wird_progress_';
 
-  private readonly defaultTasks: WirdTask[] = [
-    {
-      id: 'tasbeeh',
-      title: 'التسبيح',
-      description: 'سبحان الله',
-      type: 'counter',
-      target: 100,
-      unit: 'مرة',
-      order: 1,
-    },
-    {
-      id: 'tahmeed',
-      title: 'التحميد',
-      description: 'الحمد لله',
-      type: 'counter',
-      target: 100,
-      unit: 'مرة',
-      order: 2,
-    },
-    {
-      id: 'takbeer',
-      title: 'التكبير',
-      description: 'الله أكبر',
-      type: 'counter',
-      target: 100,
-      unit: 'مرة',
-      order: 3,
-    },
-    {
-      id: 'istighfar',
-      title: 'الاستغفار',
-      description: 'أستغفر الله',
-      type: 'counter',
-      target: 100,
-      unit: 'مرة',
-      order: 4,
-    },
-    {
-      id: 'salawat',
-      title: 'الصلاة على النبي',
-      description: 'اللهم صل وسلم على نبينا محمد',
-      type: 'counter',
-      target: 100,
-      unit: 'مرة',
-      order: 5,
-    },
-    {
-      id: 'quran-reading',
-      title: 'قراءة القرآن',
-      description: 'ورد قراءة يومي',
-      type: 'counter',
-      target: 1,
-      unit: 'صفحة',
-      order: 6,
-      route: '/quran',
-      actionLabel: 'فتح القرآن',
-    },
-    {
-      id: 'morning-azkar',
-      title: 'أذكار الصباح',
-      description: 'إتمام أذكار الصباح',
-      type: 'check',
-      target: 1,
-      unit: 'ورد',
-      order: 7,
-      route: '/azkar',
-      queryParams: { category: 'morning' },
-      actionLabel: 'فتح أذكار الصباح',
-    },
-    {
-      id: 'evening-azkar',
-      title: 'أذكار المساء',
-      description: 'إتمام أذكار المساء',
-      type: 'check',
-      target: 1,
-      unit: 'ورد',
-      order: 8,
-      route: '/azkar',
-      queryParams: { category: 'evening' },
-      actionLabel: 'فتح أذكار المساء',
-    },
-  ];
+  private readonly defaultTasks: WirdTask[] = DAILY_WIRD_TASKS;
 
-  private readonly todayKey = this.getTodayKey();
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly todayKey = signal(this.getTodayKey());
+
+  readonly currentDayKey = this.todayKey.asReadonly();
+
   private readonly progress = signal<WirdProgress[]>(this.loadTodayProgress());
 
   readonly tasks = signal<WirdTask[]>(this.defaultTasks);
@@ -111,6 +35,56 @@ export class DailyWirdService {
           isCompleted: value >= task.target,
         };
       });
+  });
+
+  readonly prayerTasks = computed(() =>
+    this.taskViews().filter((task) => task.category === 'prayer'),
+  );
+
+  readonly rawatibTasks = computed(() =>
+    this.taskViews().filter((task) => task.category === 'rawatib'),
+  );
+
+  readonly wirdTasks = computed(() => this.taskViews().filter((task) => task.category === 'wird'));
+
+  readonly completedPrayersCount = computed(
+    () => this.prayerTasks().filter((task) => task.isCompleted).length,
+  );
+
+  readonly totalPrayersCount = computed(() => this.prayerTasks().length);
+
+  readonly prayersProgressPercentage = computed(() =>
+    this.calculatePercentage(this.completedPrayersCount(), this.totalPrayersCount()),
+  );
+
+  readonly completedRawatibRakats = computed(() =>
+    this.rawatibTasks().reduce((sum, task) => sum + Math.min(task.value, task.target), 0),
+  );
+
+  readonly totalRawatibRakats = computed(() =>
+    this.rawatibTasks().reduce((sum, task) => sum + task.target, 0),
+  );
+
+  readonly rawatibProgressPercentage = computed(() =>
+    this.calculatePercentage(this.completedRawatibRakats(), this.totalRawatibRakats()),
+  );
+
+  readonly completedWirdTasksCount = computed(
+    () => this.wirdTasks().filter((task) => task.isCompleted).length,
+  );
+
+  readonly totalWirdTasksCount = computed(() => this.wirdTasks().length);
+
+  readonly wirdProgressPercentage = computed(() => {
+    const tasks = this.wirdTasks();
+
+    if (!tasks.length) {
+      return 0;
+    }
+
+    const totalProgress = tasks.reduce((sum, task) => sum + task.progressPercentage, 0);
+
+    return Math.round(totalProgress / tasks.length);
   });
 
   readonly completedTasksCount = computed(() => {
@@ -139,7 +113,28 @@ export class DailyWirdService {
     return this.progress().some((item) => item.value > 0);
   });
 
+  constructor() {
+    const intervalId = setInterval(() => {
+      this.syncCurrentDay();
+    }, 30_000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        this.syncCurrentDay();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    this.destroyRef.onDestroy(() => {
+      clearInterval(intervalId);
+
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    });
+  }
+
   increment(taskId: string, amount = 1): void {
+    this.syncCurrentDay();
     const task = this.getTaskById(taskId);
 
     if (!task) {
@@ -152,10 +147,17 @@ export class DailyWirdService {
     }
 
     const currentValue = this.getTaskValue(taskId);
+
+    if (task.category === 'rawatib') {
+      this.setTaskValue(taskId, Math.min(currentValue + 2, task.target));
+      return;
+    }
+
     this.setTaskValue(taskId, currentValue + amount);
   }
 
   decrement(taskId: string, amount = 1): void {
+    this.syncCurrentDay();
     const task = this.getTaskById(taskId);
 
     if (!task || task.type === 'check') {
@@ -163,10 +165,13 @@ export class DailyWirdService {
     }
 
     const currentValue = this.getTaskValue(taskId);
-    this.setTaskValue(taskId, Math.max(currentValue - amount, 0));
+    const decrementAmount = task.category === 'rawatib' ? 2 : amount;
+
+    this.setTaskValue(taskId, Math.max(currentValue - decrementAmount, 0));
   }
 
   toggleCheck(taskId: string): void {
+    this.syncCurrentDay();
     const task = this.getTaskById(taskId);
 
     if (!task || task.type !== 'check') {
@@ -178,12 +183,21 @@ export class DailyWirdService {
   }
 
   resetTask(taskId: string): void {
+    this.syncCurrentDay();
     this.setTaskValue(taskId, 0);
   }
 
-  resetToday(): void {
+  resetToday(expectedDayKey?: string): boolean {
+    this.syncCurrentDay();
+
+    if (expectedDayKey && expectedDayKey !== this.todayKey()) {
+      return false;
+    }
+
     this.progress.set([]);
     this.saveTodayProgress();
+
+    return true;
   }
 
   private setTaskValue(taskId: string, value: number): void {
@@ -230,7 +244,9 @@ export class DailyWirdService {
 
   private loadTodayProgress(): WirdProgress[] {
     try {
-      const storedProgress = localStorage.getItem(`${this.progressStoragePrefix}${this.todayKey}`);
+      const storedProgress = localStorage.getItem(
+        `${this.progressStoragePrefix}${this.todayKey()}`,
+      );
 
       if (!storedProgress) {
         return [];
@@ -251,12 +267,23 @@ export class DailyWirdService {
   private saveTodayProgress(): void {
     try {
       localStorage.setItem(
-        `${this.progressStoragePrefix}${this.todayKey}`,
+        `${this.progressStoragePrefix}${this.todayKey()}`,
         JSON.stringify(this.progress()),
       );
     } catch {
       return;
     }
+  }
+
+  private syncCurrentDay(): void {
+    const currentDayKey = this.getTodayKey();
+
+    if (currentDayKey === this.todayKey()) {
+      return;
+    }
+
+    this.todayKey.set(currentDayKey);
+    this.progress.set(this.loadTodayProgress());
   }
 
   private getTodayKey(): string {
@@ -266,5 +293,13 @@ export class DailyWirdService {
     const day = `${now.getDate()}`.padStart(2, '0');
 
     return `${year}-${month}-${day}`;
+  }
+
+  private calculatePercentage(value: number, target: number): number {
+    if (target <= 0) {
+      return 0;
+    }
+
+    return Math.min(Math.round((value / target) * 100), 100);
   }
 }

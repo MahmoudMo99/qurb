@@ -12,10 +12,10 @@
           <span>وأثر يبقى كل يوم.</span>
         </h1>
 
-        <p>خصّص دقائق من يومك للذكر والقرآن، وتابع تقدمك خطوة بخطوة. الأهم أن تبدأ، وأن تداوم.</p>
+        <p>تابع صلواتك وسننك وأورادك اليومية، وسجّل تقدمك خطوة بخطوة. الأهم أن تبدأ، وأن تداوم.</p>
 
         <div class="hero-details">
-          <span>{{ todayLabel }}</span>
+          <span>{{ todayLabel() }}</span>
           <span class="hero-divider" aria-hidden="true"></span>
           <span>كل خطوة تقرّبك أكثر</span>
         </div>
@@ -31,7 +31,13 @@
           <span>إنجاز ورد اليوم</span>
 
           <span class="panel-status">
-            {{ completedTasksCount() === totalTasksCount() ? 'ورد مكتمل' : 'قيد الإنجاز' }}
+            @if (!hasProgress()) {
+              لم يبدأ بعد
+            } @else if (completedTasksCount() === totalTasksCount()) {
+              ورد مكتمل
+            } @else {
+              قيد الإنجاز
+            }
           </span>
         </div>
 
@@ -52,44 +58,266 @@
 
         <div class="panel-bottom">
           <div>
-            <strong>{{ completedTasksCount() }} / {{ totalTasksCount() }}</strong>
-            <span>عادات مكتملة</span>
+            <strong>
+              <bdi dir="ltr"> {{ completedTasksCount() }} / {{ totalTasksCount() }} </bdi>
+            </strong>
+            <span>مهام مكتملة</span>
           </div>
 
           <button
             type="button"
             class="reset-day"
             [disabled]="!hasProgress()"
-            (click)="resetToday()"
+            (click)="openResetConfirmation()"
           >
             <svg lucideRotateCcw aria-hidden="true"></svg>
-            <span>إعادة اليوم</span>
+            <span>تصفير اليوم</span>
           </button>
         </div>
       </div>
     </header>
 
-    <section class="wird-overview" aria-label="ملخص ورد اليوم">
+    <section class="wird-overview" aria-labelledby="overview-title">
       <div class="overview-copy">
         <span class="section-eyebrow">رحلتك اليوم</span>
-        <h2>كل ذكر، خطوة للأمام.</h2>
-        <p>تابع عاداتك اليومية بالوتيرة التي تناسبك، واحتفل بكل تقدم تحققه.</p>
+
+        <h2 id="overview-title">عباداتك اليومية في لمحة.</h2>
+
+        <p>تابع تقدمك في الصلوات والسنن والأوراد اليومية.</p>
       </div>
 
-      <div class="overview-progress">
-        <div class="overview-progress-top">
-          <span>تقدمك اليوم</span>
-          <strong>{{ completedTasksCount() }} من {{ totalTasksCount() }} مكتمل</strong>
+      <div class="overview-grid">
+        <article class="overview-card">
+          <div class="overview-card-top">
+            <span class="overview-icon">
+              <svg lucideClock aria-hidden="true"></svg>
+            </span>
+
+            <strong class="overview-percentage"> {{ prayersProgressPercentage() }}% </strong>
+          </div>
+
+          <div class="overview-card-content">
+            <h3>الصلوات الخمس</h3>
+
+            <div class="overview-value">
+              <strong>{{ completedPrayersCount() }}</strong>
+              <span>/ {{ totalPrayersCount() }} صلاة</span>
+            </div>
+          </div>
+
+          <div
+            class="overview-track"
+            role="progressbar"
+            aria-label="إنجاز الصلوات الخمس"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="prayersProgressPercentage()"
+          >
+            <span [style.width.%]="prayersProgressPercentage()"></span>
+          </div>
+        </article>
+
+        <article class="overview-card">
+          <div class="overview-card-top">
+            <span class="overview-icon rawatib-icon">
+              <svg lucideSparkles aria-hidden="true"></svg>
+            </span>
+
+            <strong class="overview-percentage"> {{ rawatibProgressPercentage() }}% </strong>
+          </div>
+
+          <div class="overview-card-content">
+            <h3>السنن الرواتب</h3>
+
+            <div class="overview-value">
+              <strong>{{ completedRawatibRakats() }}</strong>
+              <span>/ {{ totalRawatibRakats() }} ركعة</span>
+            </div>
+          </div>
+
+          <div
+            class="overview-track"
+            role="progressbar"
+            aria-label="إنجاز السنن الرواتب"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="rawatibProgressPercentage()"
+          >
+            <span [style.width.%]="rawatibProgressPercentage()"></span>
+          </div>
+        </article>
+
+        <article class="overview-card">
+          <div class="overview-card-top">
+            <span class="overview-icon">
+              <svg lucideBookOpen aria-hidden="true"></svg>
+            </span>
+
+            <strong class="overview-percentage"> {{ wirdProgressPercentage() }}% </strong>
+          </div>
+
+          <div class="overview-card-content">
+            <h3>الأوراد اليومية</h3>
+
+            <div class="overview-value">
+              <strong>{{ completedWirdTasksCount() }}</strong>
+              <span>/ {{ totalWirdTasksCount() }} أوراد</span>
+            </div>
+          </div>
+
+          <div
+            class="overview-track"
+            role="progressbar"
+            aria-label="إنجاز الأوراد اليومية"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="wirdProgressPercentage()"
+          >
+            <span [style.width.%]="wirdProgressPercentage()"></span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tasks-section prayers-section" aria-labelledby="prayers-title">
+      <div class="tasks-heading">
+        <div>
+          <span class="section-eyebrow">الفرائض اليومية</span>
+
+          <h2 id="prayers-title">الصلوات الخمس</h2>
+
+          <p>تابع أداء صلواتك خلال اليوم.</p>
         </div>
 
-        <div class="overview-track">
-          <span [style.width.%]="overallProgressPercentage()"></span>
-        </div>
-
-        <span class="overview-hint">
-          {{ totalTasksCount() - completedTasksCount() }}
-          عادات متبقية لإكمال ورد اليوم
+        <span class="tasks-count">
+          {{ completedPrayersCount() }} من {{ totalPrayersCount() }} مكتملة
         </span>
+      </div>
+
+      <div class="prayers-panel">
+        <div class="prayers-grid">
+          @for (task of prayerTasks(); track task.id) {
+            <button
+              type="button"
+              class="prayer-card"
+              [class.completed]="task.isCompleted"
+              [attr.aria-pressed]="task.isCompleted"
+              [attr.aria-label]="'تسجيل أداء صلاة ' + task.title"
+              (click)="toggleCheck(task.id)"
+            >
+              <span class="prayer-check">
+                <svg lucideCheck aria-hidden="true"></svg>
+              </span>
+
+              <strong>{{ task.title }}</strong>
+
+              <span class="prayer-status">
+                {{ task.isCompleted ? 'تم الأداء' : 'لم تُسجّل' }}
+              </span>
+            </button>
+          }
+        </div>
+
+        <div class="prayers-progress">
+          <div
+            class="overview-track"
+            role="progressbar"
+            aria-label="نسبة إنجاز الصلوات الخمس"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="prayersProgressPercentage()"
+          >
+            <span [style.width.%]="prayersProgressPercentage()"></span>
+          </div>
+
+          <strong>{{ prayersProgressPercentage() }}%</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="tasks-section rawatib-section" aria-labelledby="rawatib-title">
+      <div class="tasks-heading">
+        <div>
+          <span class="section-eyebrow">النوافل اليومية</span>
+
+          <h2 id="rawatib-title">السنن الرواتب</h2>
+
+          <p>تابع أداء السنن الرواتب خلال يومك.</p>
+        </div>
+
+        <span class="tasks-count">
+          {{ completedRawatibRakats() }} من {{ totalRawatibRakats() }} ركعة
+        </span>
+      </div>
+
+      <div class="rawatib-panel">
+        <div class="rawatib-list">
+          @for (task of rawatibTasks(); track task.id) {
+            <article class="rawatib-row" [class.completed]="task.isCompleted">
+              <div class="rawatib-info">
+                <span
+                  class="completion-icon"
+                  role="img"
+                  [class.is-completed]="task.isCompleted"
+                  [attr.aria-label]="task.isCompleted ? 'مكتمل' : 'غير مكتمل'"
+                >
+                  <svg lucideCheck aria-hidden="true"></svg>
+                </span>
+
+                <div class="rawatib-copy">
+                  <h3>{{ task.title }}</h3>
+
+                  <span>
+                    {{ task.target === 2 ? 'ركعتان' : 'أربع ركعات' }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="counter-control rawatib-counter">
+                <button
+                  type="button"
+                  [attr.aria-label]="'تقليل ركعتين من سنة ' + task.title"
+                  [disabled]="task.value <= 0"
+                  (click)="decrement(task.id)"
+                >
+                  <svg lucideMinus aria-hidden="true"></svg>
+                </button>
+
+                <div class="counter-value">
+                  <strong>
+                    <bdi dir="ltr">{{ task.value }} / {{ task.target }}</bdi>
+                  </strong>
+                  <span>ركعة</span>
+                </div>
+
+                <button
+                  type="button"
+                  class="increment-button"
+                  [attr.aria-label]="'إضافة ركعتين لسنة ' + task.title"
+                  [disabled]="task.isCompleted"
+                  (click)="increment(task.id, 2)"
+                >
+                  <svg lucidePlus aria-hidden="true"></svg>
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+
+        <div class="rawatib-progress">
+          <div
+            class="overview-track"
+            role="progressbar"
+            aria-label="نسبة إنجاز السنن الرواتب"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="rawatibProgressPercentage()"
+          >
+            <span [style.width.%]="rawatibProgressPercentage()"></span>
+          </div>
+
+          <strong>{{ rawatibProgressPercentage() }}%</strong>
+        </div>
       </div>
     </section>
 
@@ -97,15 +325,15 @@
       <div class="tasks-heading">
         <div>
           <span class="section-eyebrow">وردك خطوة بخطوة</span>
-          <h2 id="tasks-title">ابدأ بما تيسّر لك.</h2>
+          <h2 id="tasks-title">الأوراد اليومية</h2>
           <p>اختر أي عبادة، وسجّل تقدمك بسهولة.</p>
         </div>
 
-        <span class="tasks-count">{{ totalTasksCount() }} عادات يومية</span>
+        <span class="tasks-count"> {{ totalWirdTasksCount() }} أوراد يومية </span>
       </div>
 
       <div class="wird-grid">
-        @for (task of tasks(); track task.id) {
+        @for (task of wirdTasks(); track task.id) {
           <article
             class="wird-card"
             [class.completed]="task.isCompleted"
@@ -128,6 +356,7 @@
 
               <span
                 class="completion-icon"
+                role="img"
                 [class.is-completed]="task.isCompleted"
                 [attr.aria-label]="task.isCompleted ? 'مكتمل' : 'غير مكتمل'"
               >
@@ -211,6 +440,8 @@
                 type="button"
                 class="check-action"
                 [class.done]="task.isCompleted"
+                [attr.aria-pressed]="task.isCompleted"
+                [attr.aria-label]="'تسجيل إتمام ' + task.title"
                 (click)="toggleCheck(task.id)"
               >
                 <svg lucideCheck aria-hidden="true"></svg>
@@ -243,3 +474,11 @@
     </aside>
   </div>
 </section>
+
+<app-confirmation-dialog
+  title="تصفير ورد اليوم"
+  message="هل أنت متأكد من رغبتك في تصفير تقدم اليوم؟ سيتم حذف جميع تسجيلات الصلوات والسنن والأوراد لهذا اليوم، ولا يمكن التراجع عن هذا الإجراء."
+  confirmLabel="تأكيد التصفير"
+  cancelLabel="إلغاء"
+  (confirmed)="resetToday()"
+/>

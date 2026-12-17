@@ -297,7 +297,7 @@ export class AzkarList {
   }
 
   increaseZikrCounter(zikr: ZikrItem): void {
-    const zikrId = this.getZikrId(zikr);
+    const zikrId = this.getZikrProgressId(zikr);
     const target = this.getRepeatTarget(zikr);
     const current = this.getCurrentRepeat(zikr);
     const nextValue = Math.min(current + 1, target);
@@ -306,11 +306,11 @@ export class AzkarList {
   }
 
   resetZikrCounter(zikr: ZikrItem): void {
-    this.updateCounter(this.getZikrId(zikr), 0);
+    this.updateCounter(this.getZikrProgressId(zikr), 0);
   }
 
   getCurrentRepeat(zikr: ZikrItem): number {
-    return this.zikrCounters()[this.getZikrId(zikr)] ?? 0;
+    return this.zikrCounters()[this.getZikrProgressId(zikr)] ?? 0;
   }
 
   getRepeatTarget(zikr: ZikrItem): number {
@@ -387,6 +387,17 @@ export class AzkarList {
 
   getZikrId(zikr: ZikrItem): string {
     return `${zikr.category.number}-${zikr.number}`;
+  }
+
+  private getZikrProgressId(zikr: ZikrItem): string {
+    const zikrId = this.getZikrId(zikr);
+    const category = this.selectedCategory();
+
+    if (category === 'morning' || category === 'evening') {
+      return `${category}-${zikrId}`;
+    }
+
+    return zikrId;
   }
 
   getZikrFavoriteItem(zikr: ZikrItem): Omit<FavoriteItem, 'createdAt'> {

@@ -108,6 +108,18 @@
   background: #fdfdfb;
 }
 
+.hero-button--resume {
+  border-color: rgba(201, 162, 39, 0.45);
+
+  svg {
+    color: #94762e;
+  }
+
+  &:hover {
+    border-color: rgba(201, 162, 39, 0.8);
+  }
+}
+
 .hero-button:focus-visible,
 .quran-card-link:focus-visible,
 .prayer-summary-link:focus-visible {

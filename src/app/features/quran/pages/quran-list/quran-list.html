@@ -31,7 +31,34 @@
           <span></span>
         </div>
 
-        @if (lastReadSurah(); as lastRead) {
+        @if (readingBookmark() && bookmarkedSurah()) {
+          <div class="feature-content">
+            <span class="feature-label">
+              <svg lucideFlag aria-hidden="true"></svg>
+              علامة القراءة
+            </span>
+
+            <span class="feature-caption"> أكمل من حيث توقفت </span>
+
+            <h2 class="quran-surah-name">
+              {{ bookmarkedSurah()?.name }}
+            </h2>
+
+            <p>الآية {{ readingBookmark()?.ayahNumber }} • صفحة {{ readingBookmark()?.page }}</p>
+
+            <a
+              [routerLink]="['/quran', readingBookmark()?.surahNumber]"
+              [queryParams]="{
+                ayah: readingBookmark()?.ayahNumber,
+                resume: true,
+              }"
+              class="feature-action"
+            >
+              <span>استكمل القراءة</span>
+              <svg lucideBookOpen aria-hidden="true"></svg>
+            </a>
+          </div>
+        } @else if (lastReadSurah(); as lastRead) {
           <div class="feature-content">
             <span class="feature-label">
               <svg lucideClock aria-hidden="true"></svg>

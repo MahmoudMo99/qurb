@@ -19,10 +19,6 @@
   box-shadow: 0 16px 42px rgba(15, 61, 46, 0.045);
 }
 
-.hero-copy {
-  min-width: 0;
-}
-
 .hero-eyebrow,
 .section-eyebrow {
   display: inline-flex;
@@ -39,28 +35,32 @@
   color: var(--color-secondary);
 }
 
-.hero-copy h1 {
-  max-width: 700px;
-  margin: 1rem 0 0;
-  color: var(--color-primary-dark);
-  font-size: clamp(2.7rem, 4.5vw, 4rem);
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: -0.025em;
-}
+.hero-copy {
+  min-width: 0;
 
-.hero-copy h1 span {
-  display: block;
-  color: var(--color-primary);
-}
+  h1 {
+    max-width: 700px;
+    margin: 1rem 0 0;
+    color: var(--color-primary-dark);
+    font-size: clamp(2.7rem, 4.5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
 
-.hero-copy > p {
-  max-width: 540px;
-  margin: 1.1rem 0 0;
-  color: #68776d;
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 2;
+    span {
+      display: block;
+      color: var(--color-primary);
+    }
+  }
+
+  > p {
+    max-width: 540px;
+    margin: 1.1rem 0 0;
+    color: #68776d;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 2;
+  }
 }
 
 .hero-details {
@@ -99,16 +99,16 @@
   transition:
     background-color 0.2s ease,
     transform 0.2s ease;
-}
 
-.hero-link:hover {
-  background: var(--color-primary-dark);
-  transform: translateY(-2px);
-}
+  &:hover {
+    background: var(--color-primary-dark);
+    transform: translateY(-2px);
+  }
 
-.hero-link svg {
-  width: 17px;
-  height: 17px;
+  svg {
+    width: 17px;
+    height: 17px;
+  }
 }
 
 .progress-panel {
@@ -169,20 +169,20 @@
   height: 100%;
   border-radius: 50%;
   background: #103d30;
-}
 
-.progress-ring-inner strong {
-  color: #ffffff;
-  font-size: 2.85rem;
-  font-weight: 700;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
+  strong {
+    color: #ffffff;
+    font-size: 2.85rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
 
-.progress-ring-inner span {
-  margin-top: 0.2rem;
-  color: #c7d9cd;
-  font-size: 0.8rem;
+  span {
+    margin-top: 0.2rem;
+    color: #c7d9cd;
+    font-size: 0.8rem;
+  }
 }
 
 .panel-bottom {
@@ -193,22 +193,22 @@
   width: 100%;
   padding-top: 0.95rem;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
 
-.panel-bottom > div {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
 
-.panel-bottom strong {
-  font-size: 1.15rem;
-  font-weight: 700;
-}
+    > span {
+      color: #c7d9cd;
+      font-size: 0.75rem;
+    }
+  }
 
-.panel-bottom > div > span {
-  color: #c7d9cd;
-  font-size: 0.75rem;
+  strong {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
 }
 
 .reset-day {
@@ -227,96 +227,39 @@
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
 }
 
-.reset-day:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.18);
-}
+.overview-copy,
+.tasks-heading {
+  h2 {
+    margin: 0.55rem 0 0;
+    color: var(--color-primary-dark);
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.025em;
+  }
 
-.reset-day:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.reset-day svg {
-  width: 15px;
-  height: 15px;
-}
-
-.wird-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(270px, 0.75fr);
-  align-items: center;
-  gap: 2rem;
-  padding: 2.8rem 0 2.5rem;
-  border-bottom: 1px solid rgba(15, 61, 46, 0.09);
-}
-
-.overview-copy h2,
-.tasks-heading h2 {
-  margin: 0.55rem 0 0;
-  color: var(--color-primary-dark);
-  font-size: clamp(2rem, 3vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.45;
-  letter-spacing: -0.025em;
-}
-
-.overview-copy p,
-.tasks-heading p {
-  margin: 0.55rem 0 0;
-  color: var(--color-muted);
-  font-size: 0.9375rem;
-  line-height: 1.9;
-}
-
-.overview-progress {
-  padding: 1.2rem 1.35rem;
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  background: #ffffff;
-}
-
-.overview-progress-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.85rem;
-}
-
-.overview-progress-top span {
-  color: #718176;
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-.overview-progress-top strong {
-  color: var(--color-primary-dark);
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.overview-track {
-  height: 7px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #e8eee6;
-}
-
-.overview-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-primary);
-  transition: width 0.25s ease;
-}
-
-.overview-hint {
-  display: block;
-  margin-top: 0.65rem;
-  color: #829086;
-  font-size: 0.75rem;
+  p {
+    margin: 0.55rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    line-height: 1.9;
+  }
 }
 
 .tasks-section {
@@ -342,6 +285,266 @@
   font-weight: 600;
 }
 
+.overview-track,
+.task-progress-track {
+  overflow: hidden;
+  border-radius: 999px;
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-primary);
+    transition: width 0.25s ease;
+  }
+}
+
+.overview-track {
+  height: 7px;
+  background: #e8eee6;
+}
+
+.task-progress-track {
+  height: 6px;
+  background: #e7ede5;
+
+  > span {
+    width: 0;
+  }
+}
+
+.wird-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2.8rem 0 2.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.overview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+  padding: 1.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface, #ffffff);
+}
+
+.overview-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.overview-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--color-primary);
+  background: rgba(15, 61, 46, 0.07);
+
+  &.rawatib-icon {
+    color: var(--color-secondary);
+    background: rgba(201, 162, 39, 0.1);
+  }
+
+  svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+
+.overview-card-content h3 {
+  margin: 0;
+  color: var(--color-primary-dark);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.overview-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+
+  strong {
+    color: var(--color-primary-dark);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+}
+
+.prayers-panel,
+.rawatib-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface, #ffffff);
+}
+
+.prayers-progress,
+.rawatib-progress {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  .overview-track {
+    flex: 1;
+  }
+}
+
+.overview-percentage,
+.prayers-progress > strong,
+.rawatib-progress > strong {
+  color: var(--color-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-card,
+.rawatib-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #f8faf7;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.prayers-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.prayer-card {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 145px;
+  padding: 1rem 0.75rem;
+  color: var(--color-primary-dark);
+  font-family: var(--font-ui);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  strong {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+}
+
+.prayer-check {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #dce5db;
+  border-radius: 50%;
+  color: #b8c6ba;
+  background: #ffffff;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+
+  svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 2.5;
+  }
+}
+
+.prayer-status {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.prayer-card.completed {
+  .prayer-status {
+    color: var(--color-primary);
+  }
+}
+
+.rawatib-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rawatib-row {
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+}
+
+.prayer-card.completed,
+.rawatib-row.completed {
+  border-color: rgba(15, 61, 46, 0.25);
+  background: #edf3ea;
+}
+
+.rawatib-info {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+
+  .completion-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.rawatib-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+
+  h3 {
+    margin: 0;
+    color: var(--color-primary-dark);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  > span {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+}
+
 .wird-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -360,26 +563,26 @@
     border-color 0.2s ease,
     box-shadow 0.2s ease,
     transform 0.2s ease;
-}
 
-.wird-card:hover {
-  transform: translateY(-3px);
-  border-color: #c7d9c7;
-  box-shadow: 0 12px 28px rgba(15, 61, 46, 0.055);
-}
+  &:hover {
+    transform: translateY(-3px);
+    border-color: #c7d9c7;
+    box-shadow: 0 12px 28px rgba(15, 61, 46, 0.055);
+  }
 
-.wird-card.completed {
-  border-color: rgba(15, 61, 46, 0.26);
-  background: #fbfdf9;
-}
+  &.completed {
+    border-color: rgba(15, 61, 46, 0.26);
+    background: #fbfdf9;
+  }
 
-.wird-card.quran-task {
-  background: #f8faf7;
-}
+  &.quran-task {
+    background: #f8faf7;
+  }
 
-.wird-card.check-task {
-  background: #fffdf8;
-  border-color: #ebe5d7;
+  &.check-task {
+    background: #fffdf8;
+    border-color: #ebe5d7;
+  }
 }
 
 .card-top {
@@ -396,12 +599,12 @@
   color: #668071;
   font-size: 0.75rem;
   font-weight: 600;
-}
 
-.task-category svg {
-  width: 16px;
-  height: 16px;
-  color: var(--color-primary);
+  svg {
+    width: 16px;
+    height: 16px;
+    color: var(--color-primary);
+  }
 }
 
 .completion-icon {
@@ -414,39 +617,40 @@
   border-radius: 50%;
   color: #b8c6ba;
   background: #f6f8f5;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.5;
+  }
 }
 
-.completion-icon svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2.5;
-}
-
+.prayer-card.completed .prayer-check,
 .completion-icon.is-completed {
+  border-color: var(--color-primary);
   color: #ffffff;
   background: var(--color-primary);
-  border-color: var(--color-primary);
 }
 
 .card-content {
   min-height: 82px;
   padding: 1rem 0 1.1rem;
-}
 
-.card-content h3 {
-  margin: 0;
-  color: var(--color-primary-dark);
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
+  h3 {
+    margin: 0;
+    color: var(--color-primary-dark);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
 
-.card-content p {
-  margin: 0.35rem 0 0;
-  color: #718075;
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.8;
+  p {
+    margin: 0.35rem 0 0;
+    color: #718075;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.8;
+  }
 }
 
 .card-progress {
@@ -459,34 +663,18 @@
   justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 0.55rem;
-}
 
-.progress-details span {
-  color: #64776b;
-  font-size: 0.8rem;
-  font-weight: 500;
-}
+  span {
+    color: #64776b;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
 
-.progress-details strong {
-  color: var(--color-primary);
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.task-progress-track {
-  height: 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #e7ede5;
-}
-
-.task-progress-track > span {
-  display: block;
-  width: 0;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-primary);
-  transition: width 0.25s ease;
+  strong {
+    color: var(--color-primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
 }
 
 .extra-progress {
@@ -510,45 +698,40 @@
   border: 1px solid #e2e9df;
   border-radius: 11px;
   background: #f7f9f5;
-}
 
-.counter-control button {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid #e0e8df;
-  border-radius: 9px;
-  color: var(--color-primary);
-  background: #ffffff;
-  cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
+  button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #e0e8df;
+    border-radius: 9px;
+    color: var(--color-primary);
+    background: #ffffff;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
 
-.counter-control button:hover:not(:disabled) {
-  background: #e9f0e7;
-}
+    &:hover:not(:disabled) {
+      background: #e9f0e7;
+    }
 
-.counter-control button.increment-button {
-  color: #ffffff;
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-}
+    &.increment-button {
+      color: #ffffff;
+      background: var(--color-primary);
+      border-color: var(--color-primary);
 
-.counter-control button.increment-button:hover {
-  background: var(--color-primary-dark);
-}
+      &:hover:not(:disabled) {
+        background: var(--color-primary-dark);
+      }
+    }
+  }
 
-.counter-control button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.counter-control svg {
-  width: 18px;
-  height: 18px;
+  svg {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 .counter-value {
@@ -556,18 +739,29 @@
   flex-direction: column;
   align-items: center;
   gap: 0.1rem;
+
+  strong {
+    color: var(--color-primary-dark);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  span {
+    color: #849186;
+    font-size: 0.68rem;
+  }
 }
 
-.counter-value strong {
-  color: var(--color-primary-dark);
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
+.rawatib-counter {
+  flex-shrink: 0;
+  width: 185px;
 
-.counter-value span {
-  color: #849186;
-  font-size: 0.68rem;
+  .counter-value strong {
+    font-size: 1.1rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 .quick-actions {
@@ -575,37 +769,38 @@
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
   margin-top: 0.55rem;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-height: 37px;
+    padding: 0.5rem;
+    border: 1px solid #e2e8df;
+    border-radius: 9px;
+    color: var(--color-primary);
+    background: #ffffff;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: #eef3eb;
+    }
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
 }
 
-.quick-actions button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  min-height: 37px;
-  padding: 0.5rem;
-  border: 1px solid #e2e8df;
-  border-radius: 9px;
-  color: var(--color-primary);
-  background: #ffffff;
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.quick-actions button:hover:not(:disabled) {
-  background: #eef3eb;
-}
-
+.counter-control button:disabled,
 .quick-actions button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.quick-actions svg {
-  width: 14px;
-  height: 14px;
 }
 
 .check-action {
@@ -628,20 +823,20 @@
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
-}
 
-.check-action:hover {
-  background: #e2eddf;
-}
+  &:hover {
+    background: #e2eddf;
+  }
 
-.check-action.done {
-  color: #ffffff;
-  background: var(--color-primary);
-}
+  &.done {
+    color: #ffffff;
+    background: var(--color-primary);
+  }
 
-.check-action svg {
-  width: 17px;
-  height: 17px;
+  svg {
+    width: 17px;
+    height: 17px;
+  }
 }
 
 .task-link {
@@ -660,15 +855,15 @@
   font-weight: 600;
   text-decoration: none;
   transition: border-color 0.2s ease;
-}
 
-.task-link:hover {
-  border-color: var(--color-primary);
-}
+  &:hover {
+    border-color: var(--color-primary);
+  }
 
-.task-link svg {
-  width: 16px;
-  height: 16px;
+  svg {
+    width: 16px;
+    height: 16px;
+  }
 }
 
 .wird-note {
@@ -680,6 +875,20 @@
   border: 1px solid #e3e9df;
   border-radius: 13px;
   background: #f0f4ed;
+
+  strong {
+    display: block;
+    color: var(--color-primary-dark);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0.3rem 0 0;
+    color: #697b6d;
+    font-size: 0.825rem;
+    line-height: 1.9;
+  }
 }
 
 .note-icon {
@@ -691,25 +900,11 @@
   border-radius: 10px;
   color: var(--color-primary);
   background: #ffffff;
-}
 
-.note-icon svg {
-  width: 18px;
-  height: 18px;
-}
-
-.wird-note strong {
-  display: block;
-  color: var(--color-primary-dark);
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.wird-note p {
-  margin: 0.3rem 0 0;
-  color: #697b6d;
-  font-size: 0.825rem;
-  line-height: 1.9;
+  svg {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 button:focus-visible,
@@ -738,11 +933,6 @@ a:focus-visible {
     width: min(100%, 420px);
     margin-inline: auto;
   }
-
-  .wird-overview {
-    grid-template-columns: 1fr;
-    gap: 1.2rem;
-  }
 }
 
 @media (max-width: 576px) {
@@ -756,14 +946,16 @@ a:focus-visible {
     border-radius: 20px;
   }
 
-  .hero-copy h1 {
-    font-size: clamp(2.1rem, 8.5vw, 2.65rem);
-    line-height: 1.45;
-  }
+  .hero-copy {
+    h1 {
+      font-size: clamp(2.1rem, 8.5vw, 2.65rem);
+      line-height: 1.45;
+    }
 
-  .hero-copy > p {
-    font-size: 0.875rem;
-    line-height: 1.95;
+    > p {
+      font-size: 0.875rem;
+      line-height: 1.95;
+    }
   }
 
   .hero-details {
@@ -793,18 +985,29 @@ a:focus-visible {
     padding: 2.5rem 0 2rem;
   }
 
-  .overview-copy h2,
-  .tasks-heading h2 {
-    font-size: clamp(1.75rem, 7vw, 1.875rem);
+  .overview-copy,
+  .tasks-heading {
+    h2 {
+      font-size: clamp(1.75rem, 7vw, 1.875rem);
+    }
+
+    p {
+      font-size: 0.875rem;
+    }
   }
 
-  .overview-copy p,
-  .tasks-heading p {
-    font-size: 0.875rem;
+  .overview-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 
-  .overview-progress {
+  .overview-card {
+    gap: 0.9rem;
     padding: 1rem;
+  }
+
+  .overview-value strong {
+    font-size: 1.75rem;
   }
 
   .tasks-section {
@@ -815,6 +1018,71 @@ a:focus-visible {
     align-items: flex-start;
     flex-direction: column;
     gap: 0.8rem;
+  }
+
+  .prayers-panel,
+  .rawatib-panel {
+    gap: 1rem;
+    padding: 0.85rem;
+  }
+
+  .prayers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .prayer-card {
+    min-height: 120px;
+    padding: 0.85rem 0.5rem;
+
+    &:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .prayer-check {
+    width: 36px;
+    height: 36px;
+  }
+
+  .rawatib-row {
+    gap: 0.65rem;
+    padding: 0.75rem;
+  }
+
+  .rawatib-info {
+    gap: 0.5rem;
+
+    .completion-icon {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .rawatib-copy {
+    h3 {
+      font-size: 0.85rem;
+    }
+
+    > span {
+      font-size: 0.7rem;
+    }
+  }
+
+  .rawatib-counter {
+    width: 135px;
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    gap: 0.25rem;
+    padding: 0.25rem;
+
+    button {
+      width: 32px;
+      height: 36px;
+    }
+
+    .counter-value strong {
+      font-size: 0.9rem;
+    }
   }
 
   .wird-grid {
@@ -835,16 +1103,28 @@ a:focus-visible {
   }
 }
 
+@media (max-width: 360px) {
+  .rawatib-row {
+    flex-wrap: wrap;
+  }
+
+  .rawatib-counter {
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-link,
   .wird-card,
-  .overview-track span,
+  .overview-track > span,
   .task-progress-track > span,
   .counter-control button,
-  .quick-actions button,
   .check-action,
   .task-link,
-  .reset-day {
+  .reset-day,
+  .prayer-card,
+  .prayer-check,
+  .rawatib-row {
     transition: none;
   }
 

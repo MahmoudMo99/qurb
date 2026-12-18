@@ -1,0 +1,185 @@
+:host {
+  display: block;
+}
+
+.confirmation-dialog {
+  width: min(440px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  box-sizing: border-box;
+
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  color: var(--color-primary-dark);
+  background: var(--color-surface, #ffffff);
+  box-shadow: 0 24px 64px rgba(8, 37, 28, 0.18);
+
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out,
+    display 150ms allow-discrete,
+    overlay 150ms allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  &::backdrop {
+    background: rgba(8, 37, 28, 0);
+
+    transition:
+      background-color 150ms ease-out,
+      display 150ms allow-discrete,
+      overlay 150ms allow-discrete;
+  }
+
+  &[open]::backdrop {
+    background: rgba(8, 37, 28, 0.45);
+  }
+}
+
+@starting-style {
+  .confirmation-dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  .confirmation-dialog[open]::backdrop {
+    background: rgba(8, 37, 28, 0);
+  }
+}
+
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.dialog-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  color: #9a792c;
+  background: rgba(201, 162, 39, 0.12);
+
+  svg {
+    width: 27px;
+    height: 27px;
+    stroke-width: 1.8;
+  }
+}
+
+.dialog-copy {
+  h2 {
+    margin: 0;
+    color: var(--color-primary-dark);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  p {
+    margin: 0.65rem 0 0;
+    color: var(--color-muted);
+    font-size: 1rem;
+    line-height: 1.9;
+  }
+}
+
+.dialog-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.5rem;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:focus-visible {
+      outline: 3px solid rgba(201, 162, 39, 0.65);
+      outline-offset: 3px;
+    }
+  }
+}
+
+.cancel-button {
+  color: var(--color-primary);
+  background: var(--color-surface, #ffffff);
+  border-color: var(--color-border) !important;
+
+  &:hover {
+    background: #f0f4ed;
+  }
+}
+
+.confirm-button {
+  color: #ffffff;
+  background: var(--color-primary);
+
+  &:hover {
+    background: var(--color-primary-dark);
+  }
+}
+
+@media (max-width: 576px) {
+  .dialog-content {
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .dialog-icon {
+    width: 50px;
+    height: 50px;
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .dialog-copy {
+    h2 {
+      font-size: 1.5rem;
+    }
+
+    p {
+      font-size: 0.9rem;
+    }
+  }
+
+  .dialog-actions {
+    gap: 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirmation-dialog,
+  .confirmation-dialog::backdrop,
+  .dialog-actions button {
+    transition: none;
+  }
+}

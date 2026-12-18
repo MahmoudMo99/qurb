@@ -3,8 +3,10 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -18,13 +20,14 @@ import {
   LucideSparkles,
 } from '@lucide/angular';
 import { HotToastService } from '@ngxpert/hot-toast';
-import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { ZikrItem } from '../../../../core/models/azkar.model';
 import { FavoriteItem } from '../../../../core/models/favorite.model';
 import { HadithItem } from '../../../../core/models/hadith.model';
 import { QuranAyah, QuranSurahDetails } from '../../../../core/models/quran.model';
 import { AzkarService } from '../../../../core/services/azkar';
+import { CalendarService } from '../../../../core/services/calendar.service';
 import { HadithService } from '../../../../core/services/hadith';
 import { QuranService } from '../../../../core/services/quran';
 import { createAyahFavoriteItem } from '../../../../core/utils/ayah-favorite';
@@ -91,6 +94,10 @@ export class DailyContent {
   private readonly azkarService = inject(AzkarService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly toastService = inject(HotToastService);
+  private readonly calendarService = inject(CalendarService);
+
+  private dailyContentSubscription?: Subscription;
+  private copyResetTimeout?: ReturnType<typeof setTimeout>;
 
   private readonly hadithBooks: readonly DailyHadithBook[] = [
     { label: 'صحيح البخاري', edition: 'ara-bukhari' },
@@ -120,26 +127,75 @@ export class DailyContent {
     { label: 'الحج والعمرة', value: 'hajj' },
   ];
 
+  private readonly hijriMonths = [
+    'محرم',
+    'صفر',
+    'ربيع الأول',
+    'ربيع الآخر',
+    'جمادى الأولى',
+    'جمادى الآخرة',
+    'رجب',
+    'شعبان',
+    'رمضان',
+    'شوال',
+    'ذو القعدة',
+    'ذو الحجة',
+  ];
+
+  private readonly arabicNumberFormatter = new Intl.NumberFormat('ar-EG', {
+    useGrouping: false,
+  });
+
+  private readonly gregorianDateFormatter = new Intl.DateTimeFormat('ar-EG', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  private readonly today = this.calendarService.today;
+
   readonly dailyContent = signal<DailyContentData | null>(null);
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
   readonly copiedItem = signal<DailyCopyType | null>(null);
 
-  readonly todayLabel = computed(() =>
-    new Intl.DateTimeFormat('ar-EG', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(new Date()),
-  );
+  readonly isFriday = computed(() => this.today().getDay() === 5);
+
+  readonly todayLabel = computed(() => this.gregorianDateFormatter.format(this.today()));
+
+  readonly hijriTodayLabel = computed(() => {
+    const { day, month, year } = this.calendarService.getHijriDate(this.today());
+
+    return `${this.arabicNumberFormatter.format(day)} ${
+      this.hijriMonths[month - 1]
+    } ${this.arabicNumberFormatter.format(year)} هـ`;
+  });
 
   constructor() {
-    this.loadDailyContent();
+    this.calendarService.refreshToday();
+
+    effect(() => {
+      this.today();
+
+      untracked(() => {
+        this.loadDailyContent();
+      });
+    });
+
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.copyResetTimeout);
+    });
   }
 
   reloadDailyContent(): void {
-    this.loadDailyContent();
+    const previousToday = this.today();
+
+    this.calendarService.refreshToday();
+
+    if (previousToday === this.today()) {
+      this.loadDailyContent();
+    }
   }
 
   async copyText(type: DailyCopyType): Promise<void> {
@@ -176,15 +232,25 @@ export class DailyContent {
     try {
       await navigator.clipboard.writeText(text);
 
+      if (this.destroyRef.destroyed) {
+        return;
+      }
+
+      clearTimeout(this.copyResetTimeout);
+
       this.copiedItem.set(type);
       this.toastService.success(`تم نسخ ${labels[type]} بنجاح`);
 
-      setTimeout(() => {
-        if (this.copiedItem() === type) {
-          this.copiedItem.set(null);
-        }
+      this.copyResetTimeout = setTimeout(() => {
+        this.copiedItem.set(null);
       }, 1600);
     } catch {
+      if (this.destroyRef.destroyed) {
+        return;
+      }
+
+      clearTimeout(this.copyResetTimeout);
+
       this.copiedItem.set(null);
       this.toastService.error(`تعذر نسخ ${labels[type]} الآن`);
     }
@@ -223,13 +289,20 @@ export class DailyContent {
   }
 
   private loadDailyContent(): void {
+    this.dailyContentSubscription?.unsubscribe();
+
+    clearTimeout(this.copyResetTimeout);
+
     this.isLoading.set(true);
     this.errorMessage.set('');
     this.dailyContent.set(null);
+    this.copiedItem.set(null);
+
+    const todaySeed = this.getTodaySeed();
 
     const ayah$ = this.quranService.getSurahs().pipe(
       switchMap((surahs) => {
-        const selectedSurah = surahs[this.getDailyIndex(surahs.length, 11)];
+        const selectedSurah = surahs[this.getDailyIndex(surahs.length, 11, todaySeed)];
 
         if (!selectedSurah) {
           return of(null);
@@ -237,7 +310,7 @@ export class DailyContent {
 
         return this.quranService.getSurahDetails(selectedSurah.number).pipe(
           map((surah) => {
-            const ayah = surah.ayahs[this.getDailyIndex(surah.ayahs.length, 19)];
+            const ayah = surah.ayahs[this.getDailyIndex(surah.ayahs.length, 19, todaySeed)];
 
             return ayah ? { surah, ayah } : null;
           }),
@@ -246,11 +319,11 @@ export class DailyContent {
       catchError(() => of(null)),
     );
 
-    const hadithBook = this.hadithBooks[this.getDailyIndex(this.hadithBooks.length, 31)];
+    const hadithBook = this.hadithBooks[this.getDailyIndex(this.hadithBooks.length, 31, todaySeed)];
 
     const hadith$ = this.hadithService.getEdition(hadithBook.edition).pipe(
       map((data) => {
-        const hadith = this.selectDailyHadith(data.hadiths);
+        const hadith = this.selectDailyHadith(data.hadiths, todaySeed);
 
         return hadith
           ? {
@@ -263,11 +336,12 @@ export class DailyContent {
       catchError(() => of(null)),
     );
 
-    const zikrCategory = this.zikrCategories[this.getDailyIndex(this.zikrCategories.length, 53)];
+    const zikrCategory =
+      this.zikrCategories[this.getDailyIndex(this.zikrCategories.length, 53, todaySeed)];
 
     const zikr$ = this.azkarService.getAzkarByCategory(zikrCategory.value).pipe(
       map((data) => {
-        const zikr = data.duas[this.getDailyIndex(data.duas.length, 67)];
+        const zikr = data.duas[this.getDailyIndex(data.duas.length, 67, todaySeed)];
 
         return zikr
           ? {
@@ -279,7 +353,7 @@ export class DailyContent {
       catchError(() => of(null)),
     );
 
-    forkJoin({
+    this.dailyContentSubscription = forkJoin({
       ayah: ayah$,
       hadith: hadith$,
       zikr: zikr$,
@@ -301,31 +375,32 @@ export class DailyContent {
       });
   }
 
-  private selectDailyHadith(hadiths: HadithItem[]): HadithItem | null {
+  private selectDailyHadith(hadiths: HadithItem[], todaySeed: number): HadithItem | null {
     const suitableHadiths = hadiths.filter((hadith) => {
       const length = this.getPlainTextLength(hadith.text);
+
       return length >= 40 && length <= 850;
     });
 
     const source = suitableHadiths.length ? suitableHadiths : hadiths;
 
-    return source[this.getDailyIndex(source.length, 43)] ?? null;
+    return source[this.getDailyIndex(source.length, 43, todaySeed)] ?? null;
   }
 
   private getPlainTextLength(value: string): number {
     return value.replace(/\s+/g, ' ').trim().length;
   }
 
-  private getDailyIndex(length: number, salt: number): number {
+  private getDailyIndex(length: number, salt: number, todaySeed: number): number {
     if (length <= 0) {
       return 0;
     }
 
-    return (this.getTodaySeed() + salt * 9973) % length;
+    return (todaySeed + salt * 9973) % length;
   }
 
   private getTodaySeed(): number {
-    const today = new Date();
+    const today = this.today();
 
     return today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
   }

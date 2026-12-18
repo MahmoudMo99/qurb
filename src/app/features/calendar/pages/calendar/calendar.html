@@ -1,0 +1,195 @@
+<section class="calendar-page">
+  <div class="container">
+    <header class="page-hero reveal">
+      <span class="page-eyebrow">
+        <svg lucideCalendarDays aria-hidden="true"></svg>
+        التقويم الإسلامي
+      </span>
+
+      <h1>
+        أيامٌ تمضي،
+        <span>وخيرٌ يبقى.</span>
+      </h1>
+
+      <p>تابع التاريخ الهجري والميلادي، وتعرّف على المناسبات الإسلامية طوال العام.</p>
+    </header>
+
+    <div class="calendar-layout">
+      <section class="calendar-card reveal" aria-label="التقويم">
+        <header class="calendar-header">
+          <div class="calendar-navigation">
+            <button
+              type="button"
+              class="navigation-button"
+              aria-label="الشهر السابق"
+              (click)="previousMonth()"
+            >
+              <svg lucideChevronRight aria-hidden="true"></svg>
+            </button>
+
+            <div class="calendar-month" aria-live="polite">
+              <h2>{{ monthTitle() }}</h2>
+              <p>{{ hijriMonthTitle() }}</p>
+            </div>
+
+            <button
+              type="button"
+              class="navigation-button"
+              aria-label="الشهر التالي"
+              (click)="nextMonth()"
+            >
+              <svg lucideChevronLeft aria-hidden="true"></svg>
+            </button>
+          </div>
+
+          <button type="button" class="today-button" (click)="goToToday()">اليوم</button>
+        </header>
+
+        <div class="calendar-weekdays">
+          @for (weekDay of weekDays; track weekDay) {
+            <span>{{ weekDay }}</span>
+          }
+        </div>
+
+        <div class="calendar-grid">
+          @for (day of calendarDays(); track day.date.getTime()) {
+            <button
+              type="button"
+              class="calendar-day"
+              [class.outside-month]="!day.isCurrentMonth"
+              [class.is-today]="day.isToday"
+              [class.is-selected]="isSelectedDay(day)"
+              [class.is-friday]="day.isFriday"
+              [class.has-events]="day.events.length > 0"
+              [attr.aria-pressed]="isSelectedDay(day)"
+              [attr.aria-current]="day.isToday ? 'date' : null"
+              [attr.aria-label]="
+                day.date.getDate() +
+                '/' +
+                (day.date.getMonth() + 1) +
+                '/' +
+                day.date.getFullYear() +
+                ' ميلادي، ' +
+                day.hijriDate.day +
+                '/' +
+                day.hijriDate.month +
+                '/' +
+                day.hijriDate.year +
+                ' هجري'
+              "
+              (click)="selectDay(day)"
+            >
+              <span class="gregorian-day">
+                {{ day.date.getDate() }}
+              </span>
+
+              <span class="hijri-day">
+                {{ day.hijriDate.day }}
+              </span>
+
+              <span class="day-indicators" aria-hidden="true">
+                @if (day.isFriday) {
+                  <span class="indicator friday-indicator"></span>
+                }
+
+                @if (day.events.length > 0) {
+                  <span class="indicator event-indicator"></span>
+                }
+              </span>
+            </button>
+          }
+        </div>
+
+        <footer class="calendar-legend">
+          <span class="legend-item">
+            <span class="legend-dot today-dot"></span>
+            اليوم
+          </span>
+
+          <span class="legend-item">
+            <span class="legend-dot friday-dot"></span>
+            يوم الجمعة
+          </span>
+
+          <span class="legend-item">
+            <span class="legend-dot event-dot"></span>
+            مناسبة إسلامية
+          </span>
+
+          <span class="calendar-number-guide"> الرقم الكبير ميلادي، والصغير هجري. </span>
+        </footer>
+      </section>
+
+      @if (selectedDay(); as day) {
+        <aside class="day-details-card reveal">
+          <header class="day-details-header">
+            <span class="details-icon">
+              <svg lucideCalendarDays aria-hidden="true"></svg>
+            </span>
+
+            <span class="details-label">تفاصيل اليوم</span>
+
+            <h2>{{ selectedDateTitle() }}</h2>
+
+            <p>{{ selectedHijriDateTitle() }}</p>
+          </header>
+
+          <div class="day-events">
+            <h3>أحداث اليوم</h3>
+
+            @if (day.isFriday) {
+              <article class="event-card friday-event">
+                <span class="event-icon">
+                  <svg lucideBookOpen aria-hidden="true"></svg>
+                </span>
+
+                <div class="event-content">
+                  <h4>يوم الجمعة</h4>
+                  <p>تذكير بقراءة سورة الكهف.</p>
+
+                  <a class="event-action" [routerLink]="['/quran', 18]">
+                    <span>قراءة سورة الكهف</span>
+                    <svg lucideArrowLeft aria-hidden="true"></svg>
+                  </a>
+                </div>
+              </article>
+            }
+
+            @for (event of day.events; track event.id) {
+              <article class="event-card islamic-event">
+                <span class="event-icon">
+                  <svg lucideCalendarDays aria-hidden="true"></svg>
+                </span>
+
+                <div class="event-content">
+                  <h4>{{ event.title }}</h4>
+
+                  @if (event.description) {
+                    <p>{{ event.description }}</p>
+                  }
+                </div>
+              </article>
+            }
+
+            @if (!day.isFriday && day.events.length === 0) {
+              <div class="events-empty">
+                <svg lucideCalendarDays aria-hidden="true"></svg>
+                <p>لا توجد مناسبات مضافة لهذا اليوم.</p>
+              </div>
+            }
+          </div>
+        </aside>
+      }
+    </div>
+
+    <!-- Calendar Note -->
+    <div class="calendar-note reveal">
+      <svg lucideInfo aria-hidden="true"></svg>
+
+      <p>
+        يعتمد التقويم الهجري على الحساب التقويمي، وقد تختلف التواريخ عن الرؤية الشرعية والإعلانات
+        الرسمية لبداية الشهور الهجرية والمناسبات الإسلامية.
+      </p>
+    </div>
+  </div>
+</section>

@@ -1633,7 +1633,7 @@
   bottom: max(1.1rem, env(safe-area-inset-bottom));
   left: 50%;
 
-  width: min(570px, calc(100% - 1.5rem));
+  width: min(450px, calc(100% - 1.5rem));
   box-sizing: border-box;
   padding: 0.75rem 0.9rem;
 
@@ -1683,8 +1683,8 @@
 .ayah-actions-toolbar__buttons {
   flex: 1;
   min-width: 0;
-
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
@@ -2132,4 +2132,30 @@
 
 .selectable-ayah {
   scroll-margin-block: 120px;
+}
+
+.ayah-actions-toolbar__buttons button.ayah-action-bookmarked {
+  color: #94762e;
+  background: rgba(181, 154, 72, 0.12);
+  border-color: rgba(181, 154, 72, 0.3);
+
+  svg {
+    fill: rgba(181, 154, 72, 0.2);
+  }
+
+  &:hover {
+    background: rgba(181, 154, 72, 0.2);
+  }
+}
+
+.selectable-ayah.is-bookmarked {
+  background-color: rgba(201, 162, 39, 0.14);
+  border-radius: 6px;
+
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.selectable-ayah.is-bookmarked.is-selected {
+  background-color: rgba(201, 162, 39, 0.24);
 }

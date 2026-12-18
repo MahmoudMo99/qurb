@@ -22,16 +22,18 @@ interface FooterExternalLink {
 export class Footer {
   readonly currentYear = new Date().getFullYear();
 
-  readonly quickLinks: FooterNavLink[] = [
+  readonly quickLinks: readonly FooterNavLink[] = [
+    { label: 'الرئيسية', route: '/home' },
     { label: 'القرآن الكريم', route: '/quran' },
     { label: 'وردي اليومي', route: '/daily-wird' },
+    { label: 'مواقيت الصلاة', route: '/prayer-times' },
     { label: 'الأذكار', route: '/azkar' },
     { label: 'الأحاديث', route: '/hadith' },
-    { label: 'مواقيت الصلاة', route: '/prayer-times' },
+    { label: 'التقويم الإسلامي', route: '/calendar' },
     { label: 'المفضلة', route: '/favorites' },
   ];
 
-  readonly externalLinks: FooterExternalLink[] = [
+  readonly externalLinks: readonly FooterExternalLink[] = [
     {
       label: 'الموقع الشخصي',
       href: 'https://mahmoud-mohamed-portfolio.vercel.app',

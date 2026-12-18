@@ -8,11 +8,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { LucideBookOpen, LucideClock, LucideSearch, LucideX } from '@lucide/angular';
+import { LucideBookOpen, LucideClock, LucideFlag, LucideSearch, LucideX } from '@lucide/angular';
 
 import { FavoriteItem } from '../../../../core/models/favorite.model';
 import { QuranSurah } from '../../../../core/models/quran.model';
 import { QuranService } from '../../../../core/services/quran';
+import { QuranBookmarkService } from '../../../../core/services/quran-bookmark';
 import { FavoriteButton } from '../../../../shared/components/favorite-button/favorite-button';
 import { PageState } from '../../../../shared/components/page-state/page-state';
 import { SkeletonCard } from '../../../../shared/components/skeleton-card/skeleton-card';
@@ -40,6 +41,7 @@ interface QuranStat {
     LucideClock,
     LucideSearch,
     LucideX,
+    LucideFlag,
   ],
   templateUrl: './quran-list.html',
   styleUrl: './quran-list.scss',
@@ -47,6 +49,7 @@ interface QuranStat {
 })
 export class QuranList {
   private readonly quranService = inject(QuranService);
+  private readonly quranBookmarkService = inject(QuranBookmarkService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly lastReadStorageKey = 'qurb_last_read_surah';
   private readonly oldLastReadStorageKey = 'quran_sunnah_last_read_surah';
@@ -57,6 +60,16 @@ export class QuranList {
   readonly lastReadSurah = signal<QuranSurah | null>(this.getLastReadSurah());
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
+
+  readonly readingBookmark = this.quranBookmarkService.bookmark;
+
+  readonly bookmarkedSurah = computed(() => {
+    const bookmark = this.readingBookmark();
+
+    if (!bookmark) return null;
+
+    return this.surahs().find((surah) => surah.number === bookmark.surahNumber) ?? null;
+  });
 
   readonly filters: FilterOption[] = [
     { label: 'الكل', value: 'All' },

@@ -1,9 +1,12 @@
 export type WirdTaskType = 'counter' | 'check';
 
+export type WirdTaskCategory = 'prayer' | 'rawatib' | 'wird';
+
 export interface WirdTask {
   id: string;
   title: string;
   description: string;
+  category: WirdTaskCategory;
   type: WirdTaskType;
   target: number;
   unit: string;

@@ -21,11 +21,11 @@ import {
   LucideChevronLeft,
   LucideChevronRight,
   LucideCopy,
+  LucideFlag,
   LucideList,
   LucideMinus,
   LucidePlus,
   LucideRotateCcw,
-  LucideShare2,
   LucideX,
 } from '@lucide/angular';
 import { catchError, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
@@ -42,12 +42,12 @@ import {
 import { FavoritesService } from '../../../../core/services/favorites';
 import { FocusModeService } from '../../../../core/services/focus-mode';
 import { QuranService } from '../../../../core/services/quran';
+import { QuranBookmarkService } from '../../../../core/services/quran-bookmark';
 import { TafsirService } from '../../../../core/services/tafsir';
 import { createAyahFavoriteItem } from '../../../../core/utils/ayah-favorite';
 import { FavoriteButton } from '../../../../shared/components/favorite-button/favorite-button';
 import { PageState } from '../../../../shared/components/page-state/page-state';
 import { SkeletonCard } from '../../../../shared/components/skeleton-card/skeleton-card';
-
 type ReadingMode = 'surah' | 'mushaf';
 type MushafIndexTab = 'surahs' | 'juz';
 
@@ -73,8 +73,8 @@ interface TafsirPart {
     LucideRotateCcw,
     LucideBookmark,
     LucideCopy,
-    LucideShare2,
     LucideX,
+    LucideFlag,
   ],
   templateUrl: './surah-details.html',
   styleUrl: './surah-details.scss',
@@ -89,6 +89,7 @@ export class SurahDetails implements OnInit {
   private readonly toastService = inject(HotToastService);
   private readonly favoritesService = inject(FavoritesService);
   private readonly injector = inject(Injector);
+  private readonly quranBookmarkService = inject(QuranBookmarkService);
 
   private readonly lastReadStorageKey = 'qurb_last_read_surah';
   private readonly oldLastReadStorageKey = 'quran_sunnah_last_read_surah';
@@ -188,6 +189,14 @@ export class SurahDetails implements OnInit {
     return this.favoritesService.isFavorite(
       this.getAyahFavoriteId(ayah.surahNumber, ayah.ayahNumber),
     );
+  });
+
+  readonly isSelectedAyahBookmarked = computed(() => {
+    const ayah = this.selectedAyah();
+
+    if (!ayah) return false;
+
+    return this.quranBookmarkService.isBookmarked(ayah.surahNumber, ayah.ayahNumber);
   });
 
   private getAyahFavoriteId(surahNumber: number, ayahNumber: number): string {
@@ -313,6 +322,17 @@ export class SurahDetails implements OnInit {
   readonly lastMushafPage = computed(() => {
     const pages = this.mushafPages();
     return pages[pages.length - 1] ?? null;
+  });
+
+  readonly surahPageRange = computed(() => {
+    const ayahs = this.surah()?.ayahs;
+
+    if (!ayahs?.length) return null;
+
+    return {
+      first: ayahs[0].page,
+      last: ayahs[ayahs.length - 1].page,
+    };
   });
 
   readonly totalMushafPages = computed(() => {
@@ -591,7 +611,13 @@ export class SurahDetails implements OnInit {
       this.saveCurrentMushafPage(ayah.page);
     }
 
-    this.selectAyah(surah.number, ayah.numberInSurah, ayah.text, ayah.page);
+    const isResumeReading = this.route.snapshot.queryParamMap.get('resume') === 'true';
+
+    if (isResumeReading) {
+      this.clearSelectedAyah();
+    } else {
+      this.selectAyah(surah.number, ayah.numberInSurah, ayah.text, ayah.page);
+    }
 
     afterNextRender(
       () => {
@@ -1077,10 +1103,6 @@ export class SurahDetails implements OnInit {
     return text.replace(/(۝[٠-٩]+)/g, '$1\u00A0');
   }
 
-  private formatAyahForSharing(text: string): string {
-    return text.replace(/\u06DD[\u0660-\u0669\u0030-\u0039]*/g, '').trim();
-  }
-
   selectAyah(surahNumber: number, ayahNumber: number, text: string, page: number): void {
     const current = this.selectedAyah();
 
@@ -1109,6 +1131,10 @@ export class SurahDetails implements OnInit {
     const selected = this.selectedAyah();
 
     return selected?.surahNumber === surahNumber && selected.ayahNumber === ayahNumber;
+  }
+
+  isAyahBookmarked(surahNumber: number, ayahNumber: number): boolean {
+    return this.quranBookmarkService.isBookmarked(surahNumber, ayahNumber);
   }
 
   async copySelectedAyah(): Promise<void> {
@@ -1153,40 +1179,28 @@ export class SurahDetails implements OnInit {
     }
   }
 
-  async shareSelectedAyah(): Promise<void> {
+  toggleSelectedAyahBookmark(): void {
     const ayah = this.selectedAyah();
 
     if (!ayah) return;
 
-    const ayahText = this.formatAyahForSharing(ayah.text);
+    try {
+      if (this.isSelectedAyahBookmarked()) {
+        this.quranBookmarkService.removeBookmark();
 
-    const surahName = this.getSurahName(ayah.surahNumber);
+        this.toastService.info('تمت إزالة علامة القراءة');
 
-    const text = [`﴿ ${ayahText} ﴾`, '', `سورة ${surahName} - الآية (${ayah.ayahNumber})`].join(
-      '\n',
-    );
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'آية من القرآن الكريم | قُرب',
-          text,
-        });
-      } catch (error) {
-        if ((error as Error).name !== 'AbortError') {
-          console.error('Failed to share ayah.');
-        }
+        return;
       }
 
-      return;
-    }
+      this.quranBookmarkService.setBookmark(ayah.surahNumber, ayah.ayahNumber, ayah.page);
 
-    try {
-      await navigator.clipboard.writeText(text);
+      this.toastService.success('تم تحديد موضع القراءة');
     } catch {
-      console.error('Failed to copy share text.');
+      this.toastService.error('تعذّر تحديث علامة القراءة');
     }
   }
+
   getSurahName(surahNumber: number): string {
     return this.allSurahs().find((surah) => surah.number === surahNumber)?.name ?? '';
   }

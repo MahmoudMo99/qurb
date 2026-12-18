@@ -19,10 +19,24 @@
           <svg lucideArrowLeft aria-hidden="true"></svg>
         </a>
 
-        <a routerLink="/quran" class="hero-button hero-button--secondary">
-          <svg lucideBookOpen aria-hidden="true"></svg>
-          <span>تصفح القرآن</span>
-        </a>
+        @if (readingBookmark(); as bookmark) {
+          <a
+            [routerLink]="['/quran', bookmark.surahNumber]"
+            [queryParams]="{
+              ayah: bookmark.ayahNumber,
+              resume: true,
+            }"
+            class="hero-button hero-button--secondary hero-button--resume"
+          >
+            <svg lucideFlag aria-hidden="true"></svg>
+            <span>استكمل القراءة</span>
+          </a>
+        } @else {
+          <a routerLink="/quran" class="hero-button hero-button--secondary">
+            <svg lucideBookOpen aria-hidden="true"></svg>
+            <span>تصفح القرآن</span>
+          </a>
+        }
       </div>
     </div>
 

@@ -107,10 +107,15 @@
           } @else {
             <span>رقم السورة {{ currentSurah.number }}</span>
             <span>{{ currentSurah.numberOfAyahs }} آية</span>
-            <span>
-              من صفحة {{ firstMushafPage() }} إلى
-              {{ lastMushafPage() }}
-            </span>
+            @if (surahPageRange(); as range) {
+              <span>
+                @if (range.first === range.last) {
+                  صفحة {{ range.first }}
+                } @else {
+                  من صفحة {{ range.first }} إلى {{ range.last }}
+                }
+              </span>
+            }
           }
         </div>
       </header>
@@ -139,8 +144,15 @@
                     {{ pageInfo.ayahCount }} آية في الصفحة
                   }
                 } @else {
-                  {{ surah()?.numberOfAyahs }} آية • من صفحة {{ firstMushafPage() }} إلى صفحة
-                  {{ lastMushafPage() }}
+                  {{ surah()?.numberOfAyahs }} آية
+
+                  @if (surahPageRange(); as range) {
+                    @if (range.first === range.last) {
+                      • صفحة {{ range.first }}
+                    } @else {
+                      • من صفحة {{ range.first }} إلى صفحة {{ range.last }}
+                    }
+                  }
                 }
               </small>
             </div>
@@ -277,6 +289,9 @@
                     class="ayah-text selectable-ayah"
                     [id]="'ayah-' + currentSurah.number + '-' + ayah.numberInSurah"
                     [class.is-selected]="isAyahSelected(currentSurah.number, ayah.numberInSurah)"
+                    [class.is-bookmarked]="
+                      isAyahBookmarked(currentSurah.number, ayah.numberInSurah)
+                    "
                     role="button"
                     tabindex="0"
                     [attr.aria-pressed]="isAyahSelected(currentSurah.number, ayah.numberInSurah)"
@@ -323,6 +338,7 @@
                     class="ayah-text selectable-ayah"
                     [id]="'ayah-' + ayah.surahNumber + '-' + ayah.numberInSurah"
                     [class.is-selected]="isAyahSelected(ayah.surahNumber, ayah.numberInSurah)"
+                    [class.is-bookmarked]="isAyahBookmarked(ayah.surahNumber, ayah.numberInSurah)"
                     role="button"
                     tabindex="0"
                     [attr.aria-pressed]="isAyahSelected(ayah.surahNumber, ayah.numberInSurah)"
@@ -578,11 +594,6 @@
             <span>تفسير</span>
           </button>
 
-          <button type="button" title="مشاركة الآية" (click)="shareSelectedAyah()">
-            <svg lucideShare2 aria-hidden="true"></svg>
-            <span>مشاركة</span>
-          </button>
-
           <button type="button" title="نسخ الآية" (click)="copySelectedAyah()">
             <svg lucideCopy aria-hidden="true"></svg>
             <span>نسخ</span>
@@ -597,6 +608,21 @@
           >
             <svg lucideBookmark aria-hidden="true"></svg>
             <span>{{ isSelectedAyahSaved() ? 'محفوظة' : 'حفظ' }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="bookmark-action"
+            [class.ayah-action-bookmarked]="isSelectedAyahBookmarked()"
+            [attr.aria-pressed]="isSelectedAyahBookmarked()"
+            [attr.aria-label]="
+              isSelectedAyahBookmarked() ? 'إزالة علامة القراءة' : 'تحديد موضع القراءة'
+            "
+            [attr.title]="isSelectedAyahBookmarked() ? 'إزالة علامة القراءة' : 'تحديد موضع القراءة'"
+            (click)="toggleSelectedAyahBookmark()"
+          >
+            <svg lucideFlag aria-hidden="true"></svg>
+            <span>{{ isSelectedAyahBookmarked() ? 'محددة' : 'علامة' }}</span>
           </button>
         </div>
 

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import {
   LucideArrowUpLeft,
   LucideBookOpen,
+  LucideCalendarDays,
   LucideClock3,
   LucideHeart,
   LucideScrollText,
@@ -15,6 +16,7 @@ import {
     RouterLink,
     LucideArrowUpLeft,
     LucideBookOpen,
+    LucideCalendarDays,
     LucideClock3,
     LucideHeart,
     LucideScrollText,

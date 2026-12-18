@@ -90,6 +90,17 @@ export const routes: Routes = [
       robots: 'noindex, follow',
     },
   },
+
+  {
+    path: 'calendar',
+    loadComponent: () =>
+      import('./features/calendar/pages/calendar/calendar').then((m) => m.Calendar),
+    title: 'التقويم الإسلامي | قُرب Qurb',
+    data: {
+      description: 'التقويم الهجري والميلادي والمناسبات الإسلامية في مكان واحد.',
+    },
+  },
+
   {
     path: '**',
     redirectTo: 'home',

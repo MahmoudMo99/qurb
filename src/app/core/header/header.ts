@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideBookOpen,
+  LucideCalendarDays,
   LucideCheck,
   LucideChevronDown,
   LucideClock3,
@@ -25,7 +26,7 @@ import {
 } from '@lucide/angular';
 import { filter } from 'rxjs';
 
-type NavIcon = 'home' | 'quran' | 'wird' | 'prayer' | 'azkar' | 'hadith' | 'favorites';
+type NavIcon = 'home' | 'quran' | 'wird' | 'prayer' | 'azkar' | 'hadith' | 'calendar' | 'favorites';
 
 interface NavLink {
   readonly label: string;
@@ -49,6 +50,7 @@ interface NavLink {
     LucideScrollText,
     LucideSparkles,
     LucideX,
+    LucideCalendarDays,
   ],
   templateUrl: './header.html',
   styleUrl: './header.scss',
@@ -86,6 +88,7 @@ export class Header {
 
   readonly moreLinks: readonly NavLink[] = [
     { label: 'الأحاديث', route: '/hadith', icon: 'hadith' },
+    { label: 'التقويم الإسلامي', route: '/calendar', icon: 'calendar' },
     { label: 'المفضلة', route: '/favorites', icon: 'favorites' },
   ];
 

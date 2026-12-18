@@ -9,11 +9,49 @@
         <p>آية من القرآن، وحديث نبوي، وذكر تختاره لك قُرب كل يوم.</p>
       </div>
 
-      <div class="daily-date">
-        <svg lucideCalendarDays aria-hidden="true"></svg>
-        <span>{{ todayLabel() }}</span>
-      </div>
+      <a
+        routerLink="/calendar"
+        class="daily-date"
+        aria-label="عرض التقويم الهجري والميلادي"
+        aria-describedby="daily-date-note"
+      >
+        <span class="daily-date-icon">
+          <svg lucideCalendarDays aria-hidden="true"></svg>
+        </span>
+
+        <span class="daily-date-content">
+          <strong>{{ hijriTodayLabel() }}</strong>
+          <small>{{ todayLabel() }}</small>
+
+          <span id="daily-date-note" class="daily-date-note"> التاريخ الهجري تقديري </span>
+        </span>
+
+        <svg class="daily-date-arrow" lucideChevronLeft aria-hidden="true"></svg>
+      </a>
     </div>
+
+    @if (isFriday()) {
+      <aside class="friday-reminder" aria-labelledby="friday-reminder-title">
+        <div class="friday-reminder-main">
+          <span class="friday-reminder-icon">
+            <svg lucideBookOpen aria-hidden="true"></svg>
+          </span>
+
+          <div class="friday-reminder-content">
+            <span class="friday-reminder-label">تذكير يوم الجمعة</span>
+
+            <h3 id="friday-reminder-title">لا تنسَ قراءة سورة الكهف</h3>
+
+            <p>خصص من يومك وقتًا لقراءة سورة الكهف وتدبّر آياتها.</p>
+          </div>
+        </div>
+
+        <a routerLink="/quran/18" class="friday-reminder-link">
+          <span>اقرأ سورة الكهف</span>
+          <svg lucideChevronLeft aria-hidden="true"></svg>
+        </a>
+      </aside>
+    }
 
     @if (isLoading()) {
       <div class="daily-loader" aria-live="polite">

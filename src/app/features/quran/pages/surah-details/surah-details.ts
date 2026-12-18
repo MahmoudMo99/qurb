@@ -26,7 +26,6 @@ import {
   LucideMinus,
   LucidePlus,
   LucideRotateCcw,
-  LucideShare2,
   LucideX,
 } from '@lucide/angular';
 import { catchError, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
@@ -74,7 +73,6 @@ interface TafsirPart {
     LucideRotateCcw,
     LucideBookmark,
     LucideCopy,
-    LucideShare2,
     LucideX,
     LucideFlag,
   ],
@@ -1105,10 +1103,6 @@ export class SurahDetails implements OnInit {
     return text.replace(/(۝[٠-٩]+)/g, '$1\u00A0');
   }
 
-  private formatAyahForSharing(text: string): string {
-    return text.replace(/\u06DD[\u0660-\u0669\u0030-\u0039]*/g, '').trim();
-  }
-
   selectAyah(surahNumber: number, ayahNumber: number, text: string, page: number): void {
     const current = this.selectedAyah();
 
@@ -1207,40 +1201,6 @@ export class SurahDetails implements OnInit {
     }
   }
 
-  async shareSelectedAyah(): Promise<void> {
-    const ayah = this.selectedAyah();
-
-    if (!ayah) return;
-
-    const ayahText = this.formatAyahForSharing(ayah.text);
-
-    const surahName = this.getSurahName(ayah.surahNumber);
-
-    const text = [`﴿ ${ayahText} ﴾`, '', `سورة ${surahName} - الآية (${ayah.ayahNumber})`].join(
-      '\n',
-    );
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'آية من القرآن الكريم | قُرب',
-          text,
-        });
-      } catch (error) {
-        if ((error as Error).name !== 'AbortError') {
-          console.error('Failed to share ayah.');
-        }
-      }
-
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      console.error('Failed to copy share text.');
-    }
-  }
   getSurahName(surahNumber: number): string {
     return this.allSurahs().find((surah) => surah.number === surahNumber)?.name ?? '';
   }

@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideCopy, LucideSearch, LucideTrash2, LucideX } from '@lucide/angular';
 import { HotToastService } from '@ngxpert/hot-toast';
 
 import { FavoriteItem, FavoriteType } from '../../../../core/models/favorite.model';
 import { FavoritesService } from '../../../../core/services/favorites';
+import { ConfirmationDialog } from '../../../../shared/components/confirmation-dialog/confirmation-dialog';
 import { PageState } from '../../../../shared/components/page-state/page-state';
 
 type FavoritesFilter = FavoriteType | 'all';
@@ -16,7 +24,15 @@ interface FavoritesFilterOption {
 
 @Component({
   selector: 'app-favorites-list',
-  imports: [RouterLink, PageState, LucideCopy, LucideSearch, LucideTrash2, LucideX],
+  imports: [
+    RouterLink,
+    PageState,
+    ConfirmationDialog,
+    LucideCopy,
+    LucideSearch,
+    LucideTrash2,
+    LucideX,
+  ],
   templateUrl: './favorites-list.html',
   styleUrl: './favorites-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +40,8 @@ interface FavoritesFilterOption {
 export class FavoritesList {
   private readonly favoritesService = inject(FavoritesService);
   private readonly toastService = inject(HotToastService);
+
+  private readonly clearConfirmationDialog = viewChild.required(ConfirmationDialog);
 
   ngOnInit(): void {
     this.favoritesService.migrateLegacyAyahFavorites();
@@ -98,18 +116,19 @@ export class FavoritesList {
     }
   }
 
-  clearFavorites(): void {
-    const confirmed = confirm('هل أنت متأكد من مسح كل عناصر المفضلة؟');
-
-    if (!confirmed) {
+  openClearConfirmation(): void {
+    if (!this.hasFavorites()) {
       return;
     }
 
+    this.clearConfirmationDialog().open();
+  }
+
+  clearFavorites(): void {
     try {
       this.favoritesService.clearFavorites();
 
-      this.searchTerm.set('');
-      this.activeFilter.set('all');
+      this.clearAllFilters();
 
       this.toastService.success('تم مسح كل عناصر المفضلة');
     } catch {

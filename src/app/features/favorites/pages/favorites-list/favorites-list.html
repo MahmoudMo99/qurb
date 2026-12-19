@@ -86,7 +86,7 @@
         </div>
 
         @if (hasFavorites()) {
-          <button type="button" class="clear-all-button" (click)="clearFavorites()">
+          <button type="button" class="clear-all-button" (click)="openClearConfirmation()">
             <svg lucideTrash2 aria-hidden="true"></svg>
             <span>مسح المفضلة</span>
           </button>
@@ -251,3 +251,11 @@
     </section>
   </div>
 </section>
+
+<app-confirmation-dialog
+  title="مسح المفضلة"
+  message="هل أنت متأكد من رغبتك في مسح جميع عناصر المفضلة؟ لا يمكن التراجع عن هذا الإجراء."
+  confirmLabel="تأكيد المسح"
+  cancelLabel="إلغاء"
+  (confirmed)="clearFavorites()"
+/>

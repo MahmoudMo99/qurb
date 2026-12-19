@@ -8,9 +8,11 @@ import {
   map,
   of,
   shareReplay,
+  switchMap,
   tap,
   throwError,
 } from 'rxjs';
+import { ApiCacheService } from './api-cache.service';
 
 import {
   AzkarApiResponse,
@@ -23,6 +25,7 @@ import {
 })
 export class AzkarService {
   private readonly http = inject(HttpClient);
+  private readonly apiCache = inject(ApiCacheService);
   private readonly apiUrl = 'https://api.islamic.app/v1';
   private readonly cachePrefix = 'qurb_azkar_cache';
   private readonly oldCachePrefix = 'quran_sunnah_azkar_cache';
@@ -100,32 +103,36 @@ export class AzkarService {
   }
 
   private saveCache<T>(key: string, oldKey: string, data: T): void {
-    try {
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          cachedAt: new Date().toISOString(),
-          data,
-        }),
-      );
-
-      localStorage.removeItem(oldKey);
-    } catch {
-      return;
-    }
+    void this.apiCache
+      .set(key, data)
+      .then(() => {
+        localStorage.removeItem(key);
+        localStorage.removeItem(oldKey);
+      })
+      .catch(() => {});
   }
 
   private getCachedOrThrow<T>(key: string, oldKey: string): Observable<T> {
-    const cachedData = this.getCachedData<T>(key, oldKey);
+    return defer(() => this.getCachedData<T>(key, oldKey)).pipe(
+      switchMap((cachedData) => {
+        if (cachedData !== null) {
+          return of(cachedData);
+        }
 
-    if (cachedData !== null) {
-      return of(cachedData);
-    }
-
-    return throwError(() => new Error('No cached azkar data available.'));
+        return throwError(() => new Error('No cached azkar data available.'));
+      }),
+    );
   }
 
-  private getCachedData<T>(key: string, oldKey: string): T | null {
+  private async getCachedData<T>(key: string, oldKey: string): Promise<T | null> {
+    try {
+      const cachedData = await this.apiCache.get<T>(key);
+
+      if (cachedData !== null) {
+        return cachedData;
+      }
+    } catch {}
+
     try {
       const storedValue = localStorage.getItem(key) ?? localStorage.getItem(oldKey);
 

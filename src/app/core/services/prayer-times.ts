@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of, tap, throwError } from 'rxjs';
+import { Observable, catchError, defer, map, of, switchMap, tap, throwError } from 'rxjs';
 
 import {
   PrayerCoordinates,
@@ -8,12 +8,13 @@ import {
   PrayerTimesApiResponse,
   PrayerTimesData,
 } from '../models/prayer-times.model';
-
+import { ApiCacheService } from './api-cache.service';
 @Injectable({
   providedIn: 'root',
 })
 export class PrayerTimesService {
   private readonly http = inject(HttpClient);
+  private readonly apiCache = inject(ApiCacheService);
   private readonly apiUrl = 'https://api.aladhan.com/v1';
   private readonly cachePrefix = 'qurb_prayer_times_cache';
   private readonly oldCachePrefix = 'quran_sunnah_prayer_times_cache';
@@ -99,32 +100,36 @@ export class PrayerTimesService {
   }
 
   private saveCache(key: string, oldKey: string, data: PrayerTimesData): void {
-    try {
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          cachedAt: new Date().toISOString(),
-          data,
-        }),
-      );
-
-      localStorage.removeItem(oldKey);
-    } catch {
-      return;
-    }
+    void this.apiCache
+      .set(key, data)
+      .then(() => {
+        localStorage.removeItem(key);
+        localStorage.removeItem(oldKey);
+      })
+      .catch(() => {});
   }
 
   private getCachedOrThrow(key: string, oldKey: string): Observable<PrayerTimesData> {
-    const cachedData = this.getCachedData(key, oldKey);
+    return defer(() => this.getCachedData(key, oldKey)).pipe(
+      switchMap((cachedData) => {
+        if (cachedData !== null) {
+          return of(cachedData);
+        }
 
-    if (cachedData) {
-      return of(cachedData);
-    }
-
-    return throwError(() => new Error('No cached prayer times data available.'));
+        return throwError(() => new Error('No cached prayer times data available.'));
+      }),
+    );
   }
 
-  private getCachedData(key: string, oldKey: string): PrayerTimesData | null {
+  private async getCachedData(key: string, oldKey: string): Promise<PrayerTimesData | null> {
+    try {
+      const cachedData = await this.apiCache.get<PrayerTimesData>(key);
+
+      if (cachedData !== null) {
+        return cachedData;
+      }
+    } catch {}
+
     try {
       const storedValue = localStorage.getItem(key) ?? localStorage.getItem(oldKey);
 

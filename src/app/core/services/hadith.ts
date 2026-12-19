@@ -1,14 +1,25 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of, shareReplay, tap, throwError } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  defer,
+  map,
+  of,
+  shareReplay,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
 
 import { HadithEditionResponse } from '../models/hadith.model';
-
+import { ApiCacheService } from './api-cache.service';
 @Injectable({
   providedIn: 'root',
 })
 export class HadithService {
   private readonly http = inject(HttpClient);
+  private readonly apiCache = inject(ApiCacheService);
   private readonly apiUrl = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1';
   private readonly cachePrefix = 'qurb_hadith_cache';
   private readonly oldCachePrefix = 'quran_sunnah_hadith_cache';
@@ -74,32 +85,36 @@ export class HadithService {
   }
 
   private saveCache(key: string, oldKey: string, data: HadithEditionResponse): void {
-    try {
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          cachedAt: new Date().toISOString(),
-          data,
-        }),
-      );
-
-      localStorage.removeItem(oldKey);
-    } catch {
-      return;
-    }
+    void this.apiCache
+      .set(key, data)
+      .then(() => {
+        localStorage.removeItem(key);
+        localStorage.removeItem(oldKey);
+      })
+      .catch(() => {});
   }
 
   private getCachedOrThrow(key: string, oldKey: string): Observable<HadithEditionResponse> {
-    const cachedData = this.getCachedData(key, oldKey);
+    return defer(() => this.getCachedData(key, oldKey)).pipe(
+      switchMap((cachedData) => {
+        if (cachedData) {
+          return of(this.normalizeHadithResponse(cachedData));
+        }
 
-    if (cachedData) {
-      return of(this.normalizeHadithResponse(cachedData));
-    }
-
-    return throwError(() => new Error('No cached hadith data available.'));
+        return throwError(() => new Error('No cached hadith data available.'));
+      }),
+    );
   }
 
-  private getCachedData(key: string, oldKey: string): HadithEditionResponse | null {
+  private async getCachedData(key: string, oldKey: string): Promise<HadithEditionResponse | null> {
+    try {
+      const cachedData = await this.apiCache.get<HadithEditionResponse>(key);
+
+      if (cachedData) {
+        return cachedData;
+      }
+    } catch {}
+
     try {
       const storedValue = localStorage.getItem(key) ?? localStorage.getItem(oldKey);
 

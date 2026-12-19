@@ -417,8 +417,12 @@ export class AzkarList {
       [zikrId]: value,
     };
 
-    this.zikrCounters.set(counters);
-    this.saveCounters(counters);
+    try {
+      this.saveCounters(counters);
+      this.zikrCounters.set(counters);
+    } catch {
+      this.toastService.error('تعذر حفظ تقدم الأذكار، يرجى المحاولة مرة أخرى');
+    }
   }
 
   private getStoredCounters(): Record<string, number> {
@@ -447,18 +451,17 @@ export class AzkarList {
   }
 
   private saveCounters(counters: Record<string, number>): void {
+    localStorage.setItem(
+      this.countersStorageKey,
+      JSON.stringify({
+        date: this.getTodayKey(),
+        counters,
+      }),
+    );
+
     try {
-      localStorage.setItem(
-        this.countersStorageKey,
-        JSON.stringify({
-          date: this.getTodayKey(),
-          counters,
-        }),
-      );
       localStorage.removeItem(this.oldCountersStorageKey);
-    } catch {
-      return;
-    }
+    } catch {}
   }
 
   private getTodayKey(): string {

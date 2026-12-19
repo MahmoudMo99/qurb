@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { catchError, forkJoin, of, take } from 'rxjs';
+import { catchError, finalize, forkJoin, of, take } from 'rxjs';
 
 import { FavoriteItem, FavoriteType } from '../models/favorite.model';
 import { createAyahFavoriteItem } from '../utils/ayah-favorite';
@@ -115,7 +115,12 @@ export class FavoritesService {
     );
 
     forkJoin(requests)
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        finalize(() => {
+          this.ayahMigrationInProgress = false;
+        }),
+      )
       .subscribe({
         next: (surahs) => {
           const surahMap = new Map(
@@ -182,26 +187,24 @@ export class FavoritesService {
           }
 
           if (hasChanges) {
-            this.updateFavorites(nextItems);
+            try {
+              this.updateFavorites(nextItems);
+            } catch {}
           }
-
-          this.ayahMigrationInProgress = false;
         },
-        error: () => {
-          this.ayahMigrationInProgress = false;
-        },
+        error: () => {},
       });
   }
 
   private updateFavorites(items: Record<string, FavoriteItem>): void {
-    this.itemsState.set(items);
     this.saveFavorites(items);
+    this.itemsState.set(items);
   }
 
   private getStoredFavorites(): Record<string, FavoriteItem> {
     try {
-      const storedValue =
-        localStorage.getItem(this.storageKey) ?? localStorage.getItem(this.oldStorageKey);
+      const currentValue = localStorage.getItem(this.storageKey);
+      const storedValue = currentValue ?? localStorage.getItem(this.oldStorageKey);
 
       if (!storedValue) {
         return {};
@@ -213,9 +216,11 @@ export class FavoritesService {
         return {};
       }
 
-      localStorage.setItem(this.storageKey, JSON.stringify(parsedValue));
-
-      localStorage.removeItem(this.oldStorageKey);
+      if (currentValue === null) {
+        try {
+          this.saveFavorites(parsedValue);
+        } catch {}
+      }
 
       return parsedValue;
     } catch {
@@ -224,11 +229,10 @@ export class FavoritesService {
   }
 
   private saveFavorites(items: Record<string, FavoriteItem>): void {
+    localStorage.setItem(this.storageKey, JSON.stringify(items));
+
     try {
-      localStorage.setItem(this.storageKey, JSON.stringify(items));
       localStorage.removeItem(this.oldStorageKey);
-    } catch {
-      return;
-    }
+    } catch {}
   }
 }

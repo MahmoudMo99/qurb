@@ -90,8 +90,12 @@ export class FavoritesList {
   }
 
   removeFavorite(item: FavoriteItem): void {
-    this.favoritesService.removeFavorite(item.id);
-    this.toastService.info(`تمت إزالة ${this.getTypeLabel(item.type)} من المفضلة`);
+    try {
+      this.favoritesService.removeFavorite(item.id);
+      this.toastService.info(`تمت إزالة ${this.getTypeLabel(item.type)} من المفضلة`);
+    } catch {
+      this.toastService.error('تعذر إزالة العنصر من المفضلة، يرجى المحاولة مرة أخرى');
+    }
   }
 
   clearFavorites(): void {
@@ -101,10 +105,16 @@ export class FavoritesList {
       return;
     }
 
-    this.favoritesService.clearFavorites();
-    this.searchTerm.set('');
-    this.activeFilter.set('all');
-    this.toastService.success('تم مسح كل عناصر المفضلة');
+    try {
+      this.favoritesService.clearFavorites();
+
+      this.searchTerm.set('');
+      this.activeFilter.set('all');
+
+      this.toastService.success('تم مسح كل عناصر المفضلة');
+    } catch {
+      this.toastService.error('تعذر مسح المفضلة، يرجى المحاولة مرة أخرى');
+    }
   }
 
   copyFavorite(item: FavoriteItem): void {

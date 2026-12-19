@@ -194,8 +194,8 @@ export class DailyWirdService {
       return false;
     }
 
+    this.saveTodayProgress([]);
     this.progress.set([]);
-    this.saveTodayProgress();
 
     return true;
   }
@@ -230,8 +230,8 @@ export class DailyWirdService {
       ];
     }
 
+    this.saveTodayProgress(nextProgress);
     this.progress.set(nextProgress);
-    this.saveTodayProgress();
   }
 
   private getTaskValue(taskId: string): number {
@@ -264,15 +264,11 @@ export class DailyWirdService {
     }
   }
 
-  private saveTodayProgress(): void {
-    try {
-      localStorage.setItem(
-        `${this.progressStoragePrefix}${this.todayKey()}`,
-        JSON.stringify(this.progress()),
-      );
-    } catch {
-      return;
-    }
+  private saveTodayProgress(progress: WirdProgress[]): void {
+    localStorage.setItem(
+      `${this.progressStoragePrefix}${this.todayKey()}`,
+      JSON.stringify(progress),
+    );
   }
 
   private syncCurrentDay(): void {

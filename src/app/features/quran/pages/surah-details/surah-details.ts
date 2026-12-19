@@ -1162,20 +1162,24 @@ export class SurahDetails implements OnInit {
 
     const surahName = this.getSurahName(ayah.surahNumber);
 
-    const isAdded = this.favoritesService.toggleFavorite(
-      createAyahFavoriteItem({
-        surahNumber: ayah.surahNumber,
-        surahName: this.getSurahName(ayah.surahNumber),
-        ayahNumber: ayah.ayahNumber,
-        text: ayah.text,
-        page: ayah.page,
-      }),
-    );
+    try {
+      const isAdded = this.favoritesService.toggleFavorite(
+        createAyahFavoriteItem({
+          surahNumber: ayah.surahNumber,
+          surahName,
+          ayahNumber: ayah.ayahNumber,
+          text: ayah.text,
+          page: ayah.page,
+        }),
+      );
 
-    if (isAdded) {
-      this.toastService.success('تم حفظ الآية في المفضلة');
-    } else {
-      this.toastService.info('تمت إزالة الآية من المفضلة');
+      if (isAdded) {
+        this.toastService.success('تم حفظ الآية في المفضلة');
+      } else {
+        this.toastService.info('تمت إزالة الآية من المفضلة');
+      }
+    } catch {
+      this.toastService.error('تعذر تحديث المفضلة، يرجى المحاولة مرة أخرى');
     }
   }
 

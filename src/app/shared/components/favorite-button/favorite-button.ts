@@ -31,13 +31,17 @@ export class FavoriteButton {
     event.preventDefault();
     event.stopPropagation();
 
-    const isAdded = this.favoritesService.toggleFavorite(this.favoriteItem());
+    try {
+      const isAdded = this.favoritesService.toggleFavorite(this.favoriteItem());
 
-    if (isAdded) {
-      this.toastService.success('تمت الإضافة إلى المفضلة');
-      return;
+      if (isAdded) {
+        this.toastService.success('تمت الإضافة إلى المفضلة');
+        return;
+      }
+
+      this.toastService.info('تمت الإزالة من المفضلة');
+    } catch {
+      this.toastService.error('تعذر تحديث المفضلة، يرجى المحاولة مرة أخرى');
     }
-
-    this.toastService.info('تمت الإزالة من المفضلة');
   }
 }

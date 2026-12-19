@@ -79,19 +79,27 @@ export class DailyWird {
   });
 
   increment(taskId: string, amount = 1): void {
-    this.dailyWirdService.increment(taskId, amount);
+    this.updateProgress(() => {
+      this.dailyWirdService.increment(taskId, amount);
+    });
   }
 
   decrement(taskId: string): void {
-    this.dailyWirdService.decrement(taskId);
+    this.updateProgress(() => {
+      this.dailyWirdService.decrement(taskId);
+    });
   }
 
   toggleCheck(taskId: string): void {
-    this.dailyWirdService.toggleCheck(taskId);
+    this.updateProgress(() => {
+      this.dailyWirdService.toggleCheck(taskId);
+    });
   }
 
   resetTask(taskId: string): void {
-    this.dailyWirdService.resetTask(taskId);
+    this.updateProgress(() => {
+      this.dailyWirdService.resetTask(taskId);
+    });
   }
 
   openResetConfirmation(): void {
@@ -109,13 +117,25 @@ export class DailyWird {
 
     if (!expectedDayKey) return;
 
-    const wasReset = this.dailyWirdService.resetToday(expectedDayKey);
+    try {
+      const wasReset = this.dailyWirdService.resetToday(expectedDayKey);
 
-    if (!wasReset) {
-      this.toastService.info('بدأ يوم جديد، لم يتم تصفير التقدم');
-      return;
+      if (!wasReset) {
+        this.toastService.info('بدأ يوم جديد، لم يتم تصفير التقدم');
+        return;
+      }
+
+      this.toastService.info('تم تصفير ورد اليوم');
+    } catch {
+      this.toastService.error('تعذر تصفير ورد اليوم، يرجى المحاولة مرة أخرى');
     }
+  }
 
-    this.toastService.info('تم تصفير ورد اليوم');
+  private updateProgress(action: () => void): void {
+    try {
+      action();
+    } catch {
+      this.toastService.error('تعذر حفظ تقدم الورد، يرجى المحاولة مرة أخرى');
+    }
   }
 }

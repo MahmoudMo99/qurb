@@ -48,7 +48,7 @@
       </g>
 
       @if (isLive()) {
-        <path class="device-marker" d="M161 7 L179 7 L170 24 Z" />
+        <path class="device-marker" d="M162 1 H178 L170 9 Z" />
       }
 
       @if (relativeAngle() !== null) {
@@ -89,17 +89,28 @@
     }
   </div>
 
-  <div class="compass-guidance" [class.aligned]="isNearAlignment() && hasTrueNorthReference()">
+  <div
+    class="compass-guidance"
+    [class.aligned]="isNearAlignment() && hasTrueNorthReference()"
+    [class.near-alignment]="isNearAlignment() && !hasTrueNorthReference()"
+  >
     @if (!direction()) {
       <span>بانتظار تحديد موقعك الحالي</span>
     } @else if (!isLive()) {
-      <span> الاتجاه محسوب بالنسبة للشمال الحقيقي. </span>
-    } @else if (!hasTrueNorthReference()) {
-      <span> حركة البوصلة تقريبية وقد تتأثر بدقة مستشعر الهاتف. </span>
+      <span>الاتجاه محسوب بالنسبة للشمال الحقيقي.</span>
     } @else if (isNearAlignment()) {
-      <span>أنت قريب من اتجاه القبلة</span>
+      @if (hasTrueNorthReference()) {
+        <span>أنت قريب من اتجاه القبلة وفق قراءة المستشعر.</span>
+      } @else {
+        <span> السهم قريب من العلامة العلوية. الاتجاه تقريبي ويعتمد على دقة مستشعر هاتفك. </span>
+      }
     } @else {
-      <span>أدر هاتفك حتى يتجه السهم نحو العلامة العلوية.</span>
+      <span>
+        أدر هاتفك ببطء حتى يتجه السهم نحو العلامة العلوية.
+        @if (!hasTrueNorthReference()) {
+          الاتجاه تقريبي ويعتمد على دقة المستشعر.
+        }
+      </span>
     }
   </div>
 </div>

@@ -182,6 +182,33 @@
   color: var(--color-primary);
 }
 
+.compass-section {
+  min-width: 0;
+  scroll-margin-top: 120px;
+}
+
+.live-compass-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #edf3ea;
+}
+
+.live-compass-feedback .sensor-status {
+  padding: 0;
+  background: transparent;
+}
+
+.live-compass-feedback p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.825rem;
+  line-height: 1.9;
+}
+
 .coordinates-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

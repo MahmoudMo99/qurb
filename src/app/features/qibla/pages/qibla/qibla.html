@@ -17,11 +17,12 @@
     </header>
 
     <div class="qibla-layout">
-      <app-qibla-compass
-        class="reveal"
-        [direction]="direction()"
-        [deviceHeading]="deviceHeading()"
-      ></app-qibla-compass>
+      <div #compassSection class="compass-section reveal">
+        <app-qibla-compass
+          [direction]="direction()"
+          [deviceHeading]="deviceHeading()"
+        ></app-qibla-compass>
+      </div>
 
       <div class="qibla-sidebar">
         <article class="control-card reveal">
@@ -110,10 +111,25 @@
           </p>
 
           @if (isCompassActive()) {
-            <div class="sensor-status" role="status">
-              <span class="sensor-status-dot"></span>
-              مستشعر الاتجاه يعمل
+            <div class="live-compass-feedback">
+              <div class="sensor-status" role="status">
+                <span class="sensor-status-dot"></span>
+                مستشعر الاتجاه يعمل
+              </div>
+
+              <p>
+                البوصلة جاهزة الآن. تابع حركة السهم وأدر هاتفك ببطء حتى يتجه نحو العلامة العلوية.
+              </p>
             </div>
+
+            <button
+              class="primary-button"
+              type="button"
+              (click)="compassSection.scrollIntoView({ block: 'start' })"
+            >
+              <svg lucideCompass aria-hidden="true"></svg>
+              <span>متابعة البوصلة</span>
+            </button>
           }
 
           @if (isCompassActive() || isCompassLoading()) {

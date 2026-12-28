@@ -111,6 +111,13 @@
   stroke-width: 2;
 }
 
+.compass-guidance.near-alignment {
+  border-color: rgba(201, 162, 39, 0.3);
+  color: #80651c;
+  background: #f8efd7;
+  font-weight: 600;
+}
+
 .cardinal-label {
   fill: #ffffff;
   font-family: var(--font-ui);

@@ -182,6 +182,57 @@
   height: 17px;
 }
 
+.prayer-quick-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem auto 0;
+}
+
+.qibla-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border: 1px solid #dce6d8;
+  border-radius: 999px;
+  color: var(--color-primary);
+  background: #edf3ea;
+  font-size: 0.825rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.qibla-shortcut svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+
+.qibla-shortcut .shortcut-arrow {
+  width: 15px;
+  height: 15px;
+}
+
+@media (hover: hover) {
+  .qibla-shortcut:hover {
+    border-color: #b8cbb3;
+    background: #e4ede0;
+  }
+}
+
+.qibla-shortcut:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 3px;
+}
+
 .prayer-layout {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
@@ -643,6 +694,15 @@ select:focus-visible {
     font-size: 2.1rem;
   }
 
+  .prayer-quick-actions {
+    margin-top: 0.85rem;
+  }
+
+  .qibla-shortcut {
+    padding-inline: 1rem;
+    font-size: 0.8rem;
+  }
+
   .prayer-section-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -715,5 +775,8 @@ select:focus-visible {
 
   .prayer-card:hover {
     transform: none;
+  }
+  .qibla-shortcut {
+    transition: none;
   }
 }

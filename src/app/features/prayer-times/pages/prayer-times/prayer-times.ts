@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
+  LucideArrowUpLeft,
   LucideCalendarDays,
   LucideChevronDown,
   LucideCircleAlert,
@@ -14,7 +15,9 @@ import {
   LucideSunset,
 } from '@lucide/angular';
 
-import { PrayerCoordinates, PrayerDisplayItem } from '../../../../core/models/prayer-times.model';
+import { RouterLink } from '@angular/router';
+import { PrayerDisplayItem } from '../../../../core/models/prayer-times.model';
+import { GeolocationError, GeolocationService } from '../../../../core/services/geolocation';
 import { HomePrayerPreviewService } from '../../../../core/services/home-prayer-preview';
 import { PrayerLocationService } from '../../../../core/services/prayer-location';
 import { PageState } from '../../../../shared/components/page-state/page-state';
@@ -23,8 +26,10 @@ import { SkeletonCard } from '../../../../shared/components/skeleton-card/skelet
 @Component({
   selector: 'app-prayer-times',
   imports: [
+    RouterLink,
     PageState,
     SkeletonCard,
+    LucideArrowUpLeft,
     LucideCalendarDays,
     LucideChevronDown,
     LucideCircleAlert,
@@ -45,6 +50,7 @@ import { SkeletonCard } from '../../../../shared/components/skeleton-card/skelet
 export class PrayerTimes {
   private readonly prayerLocationService = inject(PrayerLocationService);
   private readonly prayerService = inject(HomePrayerPreviewService);
+  private readonly geolocationService = inject(GeolocationService);
 
   readonly currentLocationId = this.prayerLocationService.currentLocationId;
   readonly locations = this.prayerLocationService.locations;
@@ -130,39 +136,27 @@ export class PrayerTimes {
     this.prayerLocationService.saveLocationId(location.id);
   }
 
-  useCurrentLocation(): void {
-    this.locationMessage.set('');
-
-    if (!navigator.geolocation) {
-      this.locationMessage.set('المتصفح لا يدعم تحديد الموقع الحالي.');
+  async useCurrentLocation(): Promise<void> {
+    if (this.isDetectingLocation()) {
       return;
     }
 
+    this.locationMessage.set('');
     this.isDetectingLocation.set(true);
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const coordinates: PrayerCoordinates = {
-          label: 'موقعك الحالي',
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        };
+    try {
+      const coordinates = await this.geolocationService.getCurrentPosition();
 
-        this.prayerLocationService.saveCoordinates(coordinates);
-        this.prayerLocationService.saveLocationId(this.currentLocationId);
+      this.prayerLocationService.saveCoordinates(coordinates);
+      this.prayerLocationService.saveLocationId(this.currentLocationId);
+    } catch (error) {
+      const message =
+        error instanceof GeolocationError ? error.message : 'لم نتمكن من الوصول لموقعك.';
 
-        this.isDetectingLocation.set(false);
-      },
-      () => {
-        this.locationMessage.set('لم نتمكن من الوصول لموقعك. يمكنك اختيار المدينة يدويًا.');
-        this.isDetectingLocation.set(false);
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 600000,
-      },
-    );
+      this.locationMessage.set(`${message} يمكنك اختيار المدينة يدويًا.`);
+    } finally {
+      this.isDetectingLocation.set(false);
+    }
   }
 
   reloadPrayerTimes(): void {

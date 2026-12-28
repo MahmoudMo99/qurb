@@ -7,8 +7,6 @@
   background: #f7f5ef;
 }
 
-/* Section Heading */
-
 .features-heading {
   display: flex;
   align-items: flex-end;
@@ -50,16 +48,12 @@
   line-height: 2;
 }
 
-/* Bento Grid */
-
 .features-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(235px, 1fr));
+  grid-template-rows: repeat(2, minmax(235px, auto));
   gap: 1rem;
 }
-
-/* Feature Card */
 
 .feature-card {
   display: flex;
@@ -82,14 +76,9 @@
     transform 0.2s ease;
 }
 
-/* Card Variants */
-
 .feature-card--quran {
   grid-column: span 2;
-  grid-row: span 2;
-
-  min-height: 450px;
-  padding: 2rem;
+  grid-row: auto;
 
   color: #ffffff;
   background: #0b3b2e;
@@ -98,6 +87,17 @@
 
 .feature-card--prayer {
   background: #ffffff;
+}
+
+.feature-card--qibla {
+  background: #f1f5ee;
+  border-color: #dce6d8;
+
+  .feature-icon {
+    color: var(--color-primary);
+    background: #e4ede0;
+    border-color: #d4e1cf;
+  }
 }
 
 .feature-card--calendar {
@@ -116,10 +116,9 @@
 }
 
 .feature-card--hadith {
+  grid-column: span 2;
   background: #ffffff;
 }
-
-/* Card Header */
 
 .feature-card-top {
   display: flex;
@@ -179,8 +178,6 @@
   color: #d8c58e;
 }
 
-/* Card Content */
-
 .feature-card-content {
   display: flex;
   flex-direction: column;
@@ -188,15 +185,15 @@
   flex: 1;
 
   min-width: 0;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 
 .feature-eyebrow {
   display: inline-block;
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.4rem;
 
   color: #d4c28e;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -219,27 +216,19 @@
   line-height: 1.95;
 }
 
-/* Quran Content */
-
 .feature-card--quran {
-  .feature-card-content {
-    flex: 0 0 auto;
-  }
-
   h3 {
-    font-size: clamp(1.875rem, 2.7vw, 2.25rem);
+    font-size: clamp(1.6rem, 2.5vw, 2rem);
   }
 
   p {
-    max-width: 400px;
+    max-width: 440px;
 
     color: #d9e5dc;
-    font-size: 1rem;
-    line-height: 2;
+    font-size: 0.925rem;
+    line-height: 1.95;
   }
 }
-
-/* Card Action */
 
 .feature-action {
   display: inline-flex;
@@ -265,13 +254,6 @@
   color: #ead59a;
 }
 
-.feature-card--quran .feature-action {
-  margin-top: 0;
-  padding-top: 1.75rem;
-}
-
-/* Interaction */
-
 @media (hover: hover) {
   .feature-card:hover {
     transform: translateY(-3px);
@@ -293,6 +275,14 @@
     }
   }
 
+  .feature-card--qibla:hover {
+    border-color: #b8cbb3;
+
+    .feature-arrow {
+      color: var(--color-primary);
+    }
+  }
+
   .feature-card--calendar:hover {
     border-color: #cdbb91;
 
@@ -307,8 +297,6 @@
   outline-offset: 3px;
 }
 
-/* Tablet */
-
 @media (max-width: 1000px) {
   .features-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -317,18 +305,13 @@
   }
 
   .feature-card {
-    min-height: 235px;
+    min-height: 225px;
   }
 
   .feature-card--quran {
     grid-column: span 2;
-    grid-row: auto;
-
-    min-height: 320px;
   }
 }
-
-/* Mobile */
 
 @media (max-width: 650px) {
   .features-section {
@@ -365,15 +348,14 @@
     border-radius: 16px;
   }
 
-  .feature-card--quran {
+  .feature-card--quran,
+  .feature-card--hadith {
     grid-column: auto;
-    grid-row: auto;
+  }
 
-    min-height: 290px;
-    padding: 1.5rem;
-
+  .feature-card--quran {
     h3 {
-      font-size: 1.875rem;
+      font-size: 1.75rem;
     }
 
     p {
@@ -382,11 +364,9 @@
   }
 
   .feature-card-content {
-    margin-top: 1.4rem;
+    margin-top: 1.15rem;
   }
 }
-
-/* Reduced Motion */
 
 @media (prefers-reduced-motion: reduce) {
   .feature-card,

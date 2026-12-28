@@ -5,6 +5,7 @@ import {
   LucideBookOpen,
   LucideCalendarDays,
   LucideClock3,
+  LucideCompass,
   LucideHeart,
   LucideScrollText,
 } from '@lucide/angular';
@@ -18,6 +19,7 @@ import {
     LucideBookOpen,
     LucideCalendarDays,
     LucideClock3,
+    LucideCompass,
     LucideHeart,
     LucideScrollText,
   ],

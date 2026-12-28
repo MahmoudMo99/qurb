@@ -1,0 +1,105 @@
+<div class="compass-card" [class.is-live]="isLive()">
+  <div class="compass-header">
+    <span class="compass-eyebrow">
+      <span class="status-dot"></span>
+      بوصلة القبلة
+    </span>
+
+    <span class="mode-badge" [class.live]="isLive()">
+      {{ isLive() ? 'اتجاه مباشر تقريبي' : 'اتجاه ثابت' }}
+    </span>
+  </div>
+
+  <div class="compass-visual">
+    <svg class="compass-svg" viewBox="0 0 340 340" role="img" aria-label="بوصلة توضح اتجاه القبلة">
+      <circle class="compass-outer" cx="170" cy="170" r="151" />
+
+      <circle class="compass-face" cx="170" cy="170" r="132" />
+
+      <circle class="compass-ring" cx="170" cy="170" r="115" />
+
+      <circle class="compass-inner-ring" cx="170" cy="170" r="78" />
+
+      <g class="compass-dial" [attr.transform]="'rotate(' + compassRotation() + ' 170 170)'">
+        @for (tick of ticks; track tick.angle) {
+          <line
+            class="compass-tick"
+            [class.major]="tick.major"
+            x1="170"
+            y1="42"
+            x2="170"
+            [attr.y2]="tick.major ? 55 : 48"
+            [attr.transform]="'rotate(' + tick.angle + ' 170 170)'"
+          />
+        }
+
+        @for (item of cardinalDirections; track item.label) {
+          <text
+            class="cardinal-label"
+            [class.north]="item.label === 'N'"
+            [attr.x]="item.x"
+            [attr.y]="item.y"
+            text-anchor="middle"
+            dominant-baseline="middle"
+          >
+            {{ item.label }}
+          </text>
+        }
+      </g>
+
+      @if (isLive()) {
+        <path class="device-marker" d="M161 7 L179 7 L170 24 Z" />
+      }
+
+      @if (relativeAngle() !== null) {
+        <g class="qibla-indicator" [attr.transform]="'rotate(' + relativeAngle() + ' 170 170)'">
+          <path class="needle-primary" d="M170 85 L188 181 L170 169 L152 181 Z" />
+
+          <path class="needle-secondary" d="M170 243 L188 181 L170 193 L152 181 Z" />
+
+          <g class="kaaba-marker" transform="translate(170 28)">
+            <rect class="kaaba-marker-bg" x="-17" y="-17" width="34" height="34" rx="9" />
+
+            <path class="kaaba-body" d="M-10 -6 L0 -11 L10 -6 V8 L0 12 L-10 8 Z" />
+
+            <path class="kaaba-belt" d="M-10 -2 L0 3 L10 -2" />
+          </g>
+        </g>
+      }
+
+      <circle class="compass-pivot-outer" cx="170" cy="170" r="10" />
+
+      <circle class="compass-pivot-inner" cx="170" cy="170" r="5" />
+    </svg>
+  </div>
+
+  <div class="compass-information">
+    @if (direction(); as qiblaDirection) {
+      <span class="bearing-label">اتجاه القبلة</span>
+
+      <strong class="bearing-value" dir="ltr"> {{ displayBearing() }}° </strong>
+
+      <span class="bearing-direction">
+        {{ qiblaDirection.direction }}
+      </span>
+    } @else {
+      <strong class="empty-title">وجهتك نحو الكعبة</strong>
+
+      <span class="empty-description"> حدد موقعك لمعرفة اتجاه القبلة. </span>
+    }
+  </div>
+
+  <div class="compass-guidance" [class.aligned]="isNearAlignment() && hasTrueNorthReference()">
+    @if (!direction()) {
+      <span>بانتظار تحديد موقعك الحالي</span>
+    } @else if (!isLive()) {
+      <span> الاتجاه محسوب بالنسبة للشمال الحقيقي. </span>
+    } @else if (!hasTrueNorthReference()) {
+      <span> حركة البوصلة تقريبية وقد تتأثر بدقة مستشعر الهاتف. </span>
+    } @else if (isNearAlignment()) {
+      <span>أنت قريب من اتجاه القبلة</span>
+    } @else {
+      <span>أدر هاتفك حتى يتجه السهم نحو العلامة العلوية.</span>
+    }
+  </div>
+</div>

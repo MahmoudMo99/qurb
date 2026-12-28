@@ -1,11 +1,16 @@
 :host {
   display: block;
+
+  --qibla-content-width: 1080px;
+  --qibla-gap: 1rem;
+  --qibla-card-padding: 1.5rem;
+  --qibla-card-radius: var(--radius-lg);
 }
 
 .qibla-page {
   position: relative;
   min-height: 70vh;
-  padding: 5.5rem 0 6rem;
+  padding: 5rem 0 5.5rem;
   background:
     radial-gradient(ellipse at 12% 8%, rgba(201, 162, 39, 0.08), transparent 36%), var(--color-bg);
 }
@@ -26,6 +31,7 @@
 }
 
 .eyebrow-dot {
+  flex: 0 0 auto;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -55,29 +61,48 @@
   line-height: 2;
 }
 
+.qibla-main {
+  display: grid;
+  gap: var(--qibla-gap);
+  max-width: var(--qibla-content-width);
+  margin: 0 auto 3.5rem;
+}
+
 .qibla-layout {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  align-items: start;
-  gap: 1.2rem;
-  max-width: 1080px;
-  margin: 0 auto 3.7rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--qibla-gap);
+}
+
+.compass-section {
+  display: grid;
+  min-width: 0;
+  scroll-margin-top: 120px;
+}
+
+.compass-section > app-qibla-compass {
+  display: grid;
+  min-width: 0;
+  align-items: stretch;
 }
 
 .qibla-sidebar {
   display: grid;
-  gap: 1rem;
+  grid-template-rows: auto 1fr;
+  align-items: stretch;
+  gap: var(--qibla-gap);
   min-width: 0;
 }
 
 .control-card {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.9rem;
   min-width: 0;
-  padding: 1.6rem;
+  padding: var(--qibla-card-padding);
   border: 1px solid var(--color-border);
-  border-radius: 20px;
+  border-radius: var(--qibla-card-radius);
   background: var(--color-surface);
   box-shadow: 0 12px 35px rgba(15, 61, 46, 0.045);
 }
@@ -85,35 +110,45 @@
 .card-header {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.85rem;
+}
+
+.card-heading {
+  min-width: 0;
 }
 
 .card-icon,
-.instruction-icon {
+.instruction-icon,
+.privacy-icon {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 43px;
-  height: 43px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(15, 61, 46, 0.055);
   border-radius: 12px;
   color: var(--color-primary);
   background: #edf3ea;
 }
 
 .card-icon svg,
-.instruction-icon svg {
+.instruction-icon svg,
+.privacy-icon svg {
   width: 21px;
   height: 21px;
+  stroke-width: 1.8;
 }
 
 .card-eyebrow {
+  display: block;
   color: var(--color-muted);
   font-size: 0.75rem;
   font-weight: 500;
+  line-height: 1.5;
 }
 
 .card-header h2 {
-  margin: 0.15rem 0 0;
+  margin: 0.2rem 0 0;
   color: var(--color-primary-dark);
   font-size: 1.2rem;
   font-weight: 700;
@@ -123,14 +158,14 @@
 .card-description {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.925rem;
+  font-size: 0.875rem;
   line-height: 1.9;
 }
 
 .location-details {
   display: grid;
-  gap: 0.8rem;
-  padding: 0.9rem;
+  gap: 0.75rem;
+  padding: 0.85rem;
   border: 1px solid var(--color-border);
   border-radius: 12px;
   background: #fafbf8;
@@ -144,6 +179,7 @@
   color: var(--color-primary);
   font-size: 0.8rem;
   font-weight: 600;
+  line-height: 1.6;
 }
 
 .location-status-dot,
@@ -156,63 +192,17 @@
 }
 
 .location-status.stale {
-  color: #947829;
+  color: #80651c;
 }
 
 .location-status.stale .location-status-dot {
   background: var(--color-secondary);
 }
 
-.sensor-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--color-border);
-  color: var(--color-muted);
-  font-size: 0.775rem;
-  line-height: 1.8;
-}
-
-.sensor-notice svg {
-  flex: 0 0 auto;
-  width: 17px;
-  height: 17px;
-  margin-top: 0.15rem;
-  color: var(--color-primary);
-}
-
-.compass-section {
-  min-width: 0;
-  scroll-margin-top: 120px;
-}
-
-.live-compass-feedback {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  padding: 0.9rem;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: #edf3ea;
-}
-
-.live-compass-feedback .sensor-status {
-  padding: 0;
-  background: transparent;
-}
-
-.live-compass-feedback p {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 0.825rem;
-  line-height: 1.9;
-}
-
 .coordinates-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
+  gap: 0.65rem;
 }
 
 .coordinate-item {
@@ -236,9 +226,16 @@
   color: var(--color-primary-dark);
   font-size: 0.95rem;
   font-weight: 600;
+  line-height: 1.5;
   text-align: right;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+.control-actions {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: auto;
 }
 
 .primary-button,
@@ -248,14 +245,15 @@
   justify-content: center;
   gap: 0.6rem;
   width: 100%;
-  min-height: 48px;
-  padding: 0.75rem 1rem;
+  min-height: 46px;
+  padding: 0.7rem 1rem;
   border: 1px solid var(--color-primary);
   border-radius: 11px;
   font-family: var(--font-ui);
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.6;
+  text-align: center;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -268,17 +266,9 @@
   background: var(--color-primary);
 }
 
-.primary-button:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-}
-
 .secondary-button {
   color: var(--color-primary);
   background: var(--color-surface);
-}
-
-.secondary-button:hover:not(:disabled) {
-  background: #edf3ea;
 }
 
 .primary-button svg,
@@ -298,18 +288,68 @@
   animation: spin 0.9s linear infinite;
 }
 
+.clear-location-button {
+  justify-self: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  border: 0;
+  border-radius: 8px;
+  color: var(--color-muted);
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.clear-location-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .control-hint {
   color: var(--color-muted);
-  font-size: 0.775rem;
+  font-size: 0.8rem;
   line-height: 1.8;
   text-align: center;
 }
 
-.sensor-status {
-  width: fit-content;
-  padding: 0.45rem 0.75rem;
-  border-radius: 999px;
+.live-compass-feedback {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
   background: #edf3ea;
+}
+
+.live-compass-feedback p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.825rem;
+  line-height: 1.9;
+}
+
+.sensor-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 0.775rem;
+  line-height: 1.8;
+}
+
+.sensor-notice svg {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin-top: 0.15rem;
+  color: var(--color-primary);
 }
 
 .feedback-message {
@@ -323,6 +363,7 @@
   background: var(--color-bg);
   font-size: 0.8rem;
   line-height: 1.8;
+  overflow-wrap: anywhere;
 }
 
 .feedback-message.error {
@@ -338,46 +379,71 @@
   margin-top: 0.2rem;
 }
 
-.privacy-card {
+.saved-location-notice {
   display: flex;
   align-items: flex-start;
-  gap: 0.8rem;
-  padding: 1.2rem;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.85rem 1.15rem;
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  border-radius: 12px;
+  color: #80651c;
+  background: #f8efd7;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.saved-location-notice svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 0.2rem;
+}
+
+.privacy-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.15rem var(--qibla-card-padding);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
-  color: var(--color-primary);
+  border-radius: var(--radius-md);
   background: #edf3ea;
 }
 
-.privacy-card > svg {
-  flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
-  margin-top: 0.15rem;
+.privacy-icon {
+  background: #e2ebdf;
 }
 
-.privacy-card h3 {
+.privacy-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.privacy-content h3 {
   margin: 0 0 0.3rem;
   color: var(--color-primary-dark);
-  font-size: 0.925rem;
+  font-size: 0.95rem;
   font-weight: 700;
+  line-height: 1.5;
 }
 
-.privacy-card p {
+.privacy-content p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   line-height: 1.9;
 }
 
 .instructions-section {
-  max-width: 1080px;
+  max-width: var(--qibla-content-width);
   margin-inline: auto;
 }
 
 .section-heading {
   max-width: 650px;
-  margin: 0 auto 1.8rem;
+  margin: 0 auto 1.75rem;
   text-align: center;
 }
 
@@ -399,7 +465,9 @@
 .instructions-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  gap: var(--qibla-gap);
 }
 
 .instruction-card {
@@ -407,11 +475,11 @@
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
-  padding: 1.35rem;
+  padding: var(--qibla-card-padding);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--color-surface);
-  box-shadow: 0 8px 24px rgba(15, 61, 46, 0.045);
+  box-shadow: 0 8px 24px rgba(15, 61, 46, 0.035);
 }
 
 .instruction-card h3 {
@@ -425,7 +493,7 @@
 .instruction-card p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1.9;
 }
 
@@ -433,7 +501,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  margin-top: 1.2rem;
+  margin-top: var(--qibla-gap);
   padding: 1rem 1.2rem;
   border: 1px solid rgba(201, 162, 39, 0.25);
   border-radius: 12px;
@@ -451,7 +519,7 @@
 .accuracy-note p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   line-height: 1.9;
 }
 
@@ -477,24 +545,45 @@
   }
 }
 
-@media (max-width: 900px) {
-  .qibla-layout {
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
+@media (hover: hover) {
+  .primary-button:hover:not(:disabled) {
+    background: var(--color-primary-dark);
   }
 
-  .control-card {
-    padding: 1.3rem;
+  .secondary-button:hover:not(:disabled) {
+    background: #edf3ea;
+  }
+
+  .clear-location-button:hover:not(:disabled) {
+    color: #8a1f1f;
+    background: #fff5f5;
+  }
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(201, 162, 39, 0.55);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  :host {
+    --qibla-card-padding: 1.25rem;
+    --qibla-gap: 0.9rem;
   }
 }
 
 @media (max-width: 700px) {
+  :host {
+    --qibla-card-padding: 1.25rem;
+    --qibla-card-radius: var(--radius-md);
+  }
+
   .qibla-page {
     padding: 3.5rem 0 4rem;
   }
 
   .page-hero {
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
   }
 
   .page-hero h1 {
@@ -505,15 +594,34 @@
     font-size: 0.875rem;
   }
 
+  .qibla-main {
+    max-width: 560px;
+    margin-bottom: 2.75rem;
+  }
+
   .qibla-layout {
-    grid-template-columns: 1fr;
-    max-width: 540px;
-    margin-bottom: 2.8rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qibla-sidebar {
+    grid-template-rows: auto;
+  }
+
+  .compass-section {
+    scroll-margin-top: 105px;
+  }
+
+  .privacy-card {
+    align-items: flex-start;
+  }
+
+  .instructions-section {
+    max-width: 560px;
   }
 
   .instructions-grid {
-    grid-template-columns: 1fr;
-    gap: 0.8rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
   }
 
   .section-heading h2 {
@@ -522,6 +630,11 @@
 }
 
 @media (max-width: 520px) {
+  :host {
+    --qibla-card-padding: 1.1rem;
+    --qibla-gap: 0.8rem;
+  }
+
   .qibla-page {
     padding: 2.7rem 0 3.5rem;
   }
@@ -530,10 +643,12 @@
     font-size: clamp(2.1rem, 8.5vw, 2.7rem);
   }
 
+  .page-hero {
+    margin-bottom: 1.8rem;
+  }
+
   .control-card {
-    gap: 0.85rem;
-    padding: 1.15rem;
-    border-radius: var(--radius-md);
+    gap: 0.8rem;
   }
 
   .card-header h2 {
@@ -541,20 +656,28 @@
   }
 
   .card-icon,
-  .instruction-icon {
-    width: 38px;
-    height: 38px;
+  .instruction-icon,
+  .privacy-icon {
+    width: 39px;
+    height: 39px;
     border-radius: 10px;
   }
 
   .card-icon svg,
-  .instruction-icon svg {
+  .instruction-icon svg,
+  .privacy-icon svg {
     width: 19px;
     height: 19px;
   }
 
-  .card-description {
+  .card-description,
+  .privacy-content p,
+  .instruction-card p {
     font-size: 0.825rem;
+  }
+
+  .location-details {
+    padding: 0.7rem;
   }
 
   .coordinate-item {
@@ -565,10 +688,19 @@
     font-size: 0.875rem;
   }
 
-  .privacy-card,
-  .instruction-card {
-    padding: 1rem;
-    border-radius: 14px;
+  .saved-location-notice {
+    padding: 0.8rem;
+    font-size: 0.8rem;
+  }
+
+  .primary-button,
+  .secondary-button {
+    font-size: 0.825rem;
+  }
+
+  .privacy-card {
+    gap: 0.75rem;
+    padding: var(--qibla-card-padding);
   }
 
   .instruction-card h3 {
@@ -579,19 +711,32 @@
   .accuracy-note {
     padding: 0.85rem;
   }
+
+  .accuracy-note p {
+    font-size: 0.8rem;
+  }
 }
 
 @media (max-width: 360px) {
-  .control-card {
-    padding: 0.9rem;
+  :host {
+    --qibla-card-padding: 0.9rem;
   }
 
   .coordinates-grid {
-    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .coordinate-item {
+    padding: 0.5rem;
+  }
+
+  .coordinate-item strong {
+    font-size: 0.8rem;
   }
 
   .primary-button,
   .secondary-button {
+    padding-inline: 0.65rem;
     font-size: 0.8rem;
   }
 }
@@ -603,7 +748,8 @@
   }
 
   .primary-button,
-  .secondary-button {
+  .secondary-button,
+  .clear-location-button {
     transition: none;
   }
 }

@@ -15,6 +15,7 @@ import {
   LucideLocateFixed,
   LucideMapPin,
   LucideNavigation,
+  LucideShieldCheck,
   LucideSmartphone,
 } from '@lucide/angular';
 
@@ -28,19 +29,22 @@ import { QiblaCompass } from '../../components/qibla-compass/qibla-compass';
   selector: 'app-qibla',
   imports: [
     QiblaCompass,
+    LucideCircleAlert,
     LucideCompass,
+    LucideInfo,
     LucideLocateFixed,
     LucideMapPin,
-    LucideCircleAlert,
-    LucideInfo,
-    LucideSmartphone,
     LucideNavigation,
+    LucideShieldCheck,
+    LucideSmartphone,
   ],
   templateUrl: './qibla.html',
   styleUrl: './qibla.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Qibla {
+  private readonly locationStorageKey = 'qurb_qibla_location';
+
   private readonly geolocationService = inject(GeolocationService);
   private readonly qiblaService = inject(QiblaService);
   private readonly orientationService = inject(DeviceOrientationService);
@@ -50,7 +54,10 @@ export class Qibla {
 
   readonly coordinates = signal<QiblaCoordinates | null>(null);
   readonly isDetectingLocation = signal(false);
+  readonly isRestoredLocation = signal(false);
+
   readonly locationMessage = signal('');
+  readonly storageMessage = signal('');
 
   readonly deviceHeading = this.orientationService.heading;
   readonly orientationStatus = this.orientationService.status;
@@ -71,10 +78,24 @@ export class Qibla {
     return status === 'requesting' || status === 'waiting';
   });
 
-  readonly isLocationStale = computed(() => this.hasLocation() && !!this.locationMessage());
+  readonly isLocationStale = computed(
+    () =>
+      this.hasLocation() &&
+      (this.isRestoredLocation() || this.isDetectingLocation() || !!this.locationMessage()),
+  );
+
+  readonly isCompassUnavailable = computed(() => {
+    const status = this.orientationStatus();
+
+    return status === 'unsupported' || status === 'insecure-context';
+  });
 
   readonly canEnableCompass = computed(
-    () => !!this.direction() && !this.isDetectingLocation() && !this.isLocationStale(),
+    () =>
+      !!this.direction() &&
+      !this.isDetectingLocation() &&
+      !this.isLocationStale() &&
+      !this.isCompassUnavailable(),
   );
 
   readonly locationStatusLabel = computed(() => {
@@ -87,12 +108,6 @@ export class Qibla {
     }
 
     return 'تم تحديد الموقع';
-  });
-
-  readonly isCompassUnavailable = computed(() => {
-    const status = this.orientationStatus();
-
-    return status === 'unsupported' || status === 'insecure-context';
   });
 
   readonly compassActionLabel = computed(() => {
@@ -151,6 +166,8 @@ export class Qibla {
   });
 
   constructor() {
+    this.restoreSavedLocation();
+
     this.destroyRef.onDestroy(() => {
       this.destroyed = true;
       this.orientationService.stop();
@@ -183,10 +200,14 @@ export class Qibla {
         return;
       }
 
-      this.coordinates.set({
+      const currentCoordinates: QiblaCoordinates = {
         latitude: coordinates.latitude,
         longitude: coordinates.longitude,
-      });
+      };
+
+      this.coordinates.set(currentCoordinates);
+      this.isRestoredLocation.set(false);
+      this.saveLocation(currentCoordinates);
     } catch (error) {
       if (this.destroyed) {
         return;
@@ -200,14 +221,6 @@ export class Qibla {
         this.isDetectingLocation.set(false);
       }
     }
-  }
-
-  private setLocationFailure(message: string): void {
-    this.locationMessage.set(
-      this.hasLocation()
-        ? `${message} الاتجاه المعروض محسوب من آخر موقع تم تحديده بنجاح.`
-        : message,
-    );
   }
 
   async enableCompass(): Promise<void> {
@@ -224,6 +237,26 @@ export class Qibla {
     this.orientationService.stop();
   }
 
+  clearSavedLocation(): void {
+    if (this.isDetectingLocation()) {
+      return;
+    }
+
+    try {
+      localStorage.removeItem(this.locationStorageKey);
+    } catch {
+      this.storageMessage.set('تعذر حذف الموقع المحفوظ من جهازك.');
+
+      return;
+    }
+
+    this.orientationService.stop();
+    this.coordinates.set(null);
+    this.isRestoredLocation.set(false);
+    this.locationMessage.set('');
+    this.storageMessage.set('');
+  }
+
   @HostListener('document:visibilitychange')
   onVisibilityChange(): void {
     if (document.hidden) {
@@ -234,6 +267,49 @@ export class Qibla {
   @HostListener('window:pagehide')
   onPageHide(): void {
     this.pauseCompass();
+  }
+
+  private restoreSavedLocation(): void {
+    try {
+      const stored = localStorage.getItem(this.locationStorageKey);
+
+      if (!stored) {
+        return;
+      }
+
+      const coordinates = JSON.parse(stored) as QiblaCoordinates;
+
+      if (!coordinates || !this.qiblaService.calculateDirection(coordinates)) {
+        return;
+      }
+
+      this.coordinates.set({
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude,
+      });
+
+      this.isRestoredLocation.set(true);
+    } catch {
+      return;
+    }
+  }
+
+  private saveLocation(coordinates: QiblaCoordinates): void {
+    try {
+      localStorage.setItem(this.locationStorageKey, JSON.stringify(coordinates));
+
+      this.storageMessage.set('');
+    } catch {
+      this.storageMessage.set('تم تحديد موقعك، لكن تعذر حفظ الموقع الجديد للاستخدام لاحقًا.');
+    }
+  }
+
+  private setLocationFailure(message: string): void {
+    this.locationMessage.set(
+      this.hasLocation()
+        ? `${message} الاتجاه المعروض محسوب من آخر موقع تم تحديده بنجاح.`
+        : message,
+    );
   }
 
   private pauseCompass(): void {

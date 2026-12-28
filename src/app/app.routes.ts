@@ -102,6 +102,16 @@ export const routes: Routes = [
   },
 
   {
+    path: 'qibla',
+    loadComponent: () => import('./features/qibla/pages/qibla/qibla').then((m) => m.Qibla),
+    title: 'اتجاه القبلة | قُرب Qurb',
+    data: {
+      description:
+        'حدد اتجاه القبلة من موقعك الحالي باستخدام بوصلة قُرب، وتعرّف على اتجاه الكعبة المشرفة أينما كنت.',
+    },
+  },
+
+  {
     path: '**',
     redirectTo: 'home',
   },

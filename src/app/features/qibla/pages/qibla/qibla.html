@@ -1,0 +1,293 @@
+<section class="qibla-page">
+  <div class="container">
+    <header class="page-hero reveal">
+      <span class="section-eyebrow">
+        <span class="eyebrow-dot"></span>
+        اتجاه القبلة
+      </span>
+
+      <h1>
+        أينما كنت،
+        <span>وجهتك واحدة.</span>
+      </h1>
+
+      <p>
+        تعرّف على اتجاه القبلة من موقعك الحالي، واستعن بالبوصلة للوصول إلى اتجاه الكعبة المشرفة.
+      </p>
+    </header>
+
+    <div class="qibla-main">
+      @if (isLocationStale()) {
+        <div class="saved-location-notice" role="status">
+          <svg lucideInfo aria-hidden="true"></svg>
+
+          <span>
+            @if (isDetectingLocation()) {
+              يتم تحديث موقعك الآن. الاتجاه المعروض محسوب من آخر موقع محدد.
+            } @else {
+              الاتجاه المعروض محسوب من آخر موقع محدد. حدّث موقعك إذا انتقلت إلى مكان آخر.
+            }
+          </span>
+        </div>
+      }
+
+      <div class="qibla-layout">
+        <div #compassSection class="compass-section reveal">
+          <app-qibla-compass
+            [direction]="direction()"
+            [deviceHeading]="deviceHeading()"
+          ></app-qibla-compass>
+        </div>
+
+        <div class="qibla-sidebar">
+          <article class="control-card reveal">
+            <div class="card-header">
+              <span class="card-icon">
+                <svg lucideMapPin aria-hidden="true"></svg>
+              </span>
+
+              <div class="card-heading">
+                <span class="card-eyebrow">الخطوة الأولى</span>
+                <h2>تحديد موقعك</h2>
+              </div>
+            </div>
+
+            <p class="card-description">
+              نستخدم إحداثيات موقعك لحساب اتجاه القبلة بالنسبة للشمال الحقيقي.
+            </p>
+
+            @if (coordinates(); as location) {
+              <div class="location-details">
+                <div class="location-status" [class.stale]="isLocationStale()" role="status">
+                  <span class="location-status-dot"></span>
+                  {{ locationStatusLabel() }}
+                </div>
+
+                <div class="coordinates-grid">
+                  <div class="coordinate-item">
+                    <span>خط العرض</span>
+
+                    <strong dir="ltr"> {{ location.latitude.toFixed(4) }}° </strong>
+                  </div>
+
+                  <div class="coordinate-item">
+                    <span>خط الطول</span>
+
+                    <strong dir="ltr"> {{ location.longitude.toFixed(4) }}° </strong>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <div class="control-actions">
+              <button
+                class="primary-button"
+                type="button"
+                [class.loading]="isDetectingLocation()"
+                [disabled]="isDetectingLocation()"
+                (click)="useCurrentLocation()"
+              >
+                <svg lucideLocateFixed aria-hidden="true"></svg>
+
+                <span>
+                  {{
+                    isDetectingLocation()
+                      ? 'جاري تحديد الموقع...'
+                      : hasLocation()
+                        ? 'تحديث موقعي الحالي'
+                        : 'استخدم موقعي الحالي'
+                  }}
+                </span>
+              </button>
+
+              @if (hasLocation()) {
+                <button
+                  class="clear-location-button"
+                  type="button"
+                  [disabled]="isDetectingLocation()"
+                  (click)="clearSavedLocation()"
+                >
+                  حذف الموقع المحفوظ
+                </button>
+              }
+            </div>
+
+            @if (storageMessage()) {
+              <div class="feedback-message error" role="status">
+                <svg lucideCircleAlert aria-hidden="true"></svg>
+                <span>{{ storageMessage() }}</span>
+              </div>
+            }
+
+            @if (locationMessage()) {
+              <div class="feedback-message error" role="alert">
+                <svg lucideCircleAlert aria-hidden="true"></svg>
+                <span>{{ locationMessage() }}</span>
+              </div>
+            }
+          </article>
+
+          <article class="control-card reveal">
+            <div class="card-header">
+              <span class="card-icon">
+                <svg lucideCompass aria-hidden="true"></svg>
+              </span>
+
+              <div class="card-heading">
+                <span class="card-eyebrow">الخطوة الثانية</span>
+                <h2>البوصلة المباشرة</h2>
+              </div>
+            </div>
+
+            <p class="card-description">
+              فعّل مستشعرات هاتفك وتابع حركة البوصلة لمعرفة اتجاه القبلة أينما كنت.
+            </p>
+
+            @if (isCompassActive()) {
+              <div class="live-compass-feedback">
+                <div class="sensor-status" role="status">
+                  <span class="sensor-status-dot"></span>
+                  مستشعر الاتجاه يعمل
+                </div>
+
+                <p>
+                  البوصلة جاهزة الآن. تابع حركة السهم وأدر هاتفك ببطء حتى يتجه نحو العلامة العلوية.
+                </p>
+              </div>
+            }
+
+            <div class="control-actions">
+              @if (isCompassActive()) {
+                <button
+                  class="primary-button"
+                  type="button"
+                  (click)="compassSection.scrollIntoView({ block: 'start' })"
+                >
+                  <svg lucideCompass aria-hidden="true"></svg>
+                  <span>متابعة البوصلة</span>
+                </button>
+              }
+
+              @if (isCompassActive() || isCompassLoading()) {
+                <button class="secondary-button" type="button" (click)="disableCompass()">
+                  <svg lucideCompass aria-hidden="true"></svg>
+                  <span>{{ compassActionLabel() }}</span>
+                </button>
+              } @else {
+                <button
+                  class="primary-button"
+                  type="button"
+                  [disabled]="!canEnableCompass()"
+                  (click)="enableCompass()"
+                >
+                  <svg lucideNavigation aria-hidden="true"></svg>
+                  <span>{{ compassActionLabel() }}</span>
+                </button>
+              }
+
+              @if (!direction()) {
+                <span class="control-hint"> حدد موقعك أولًا لتتمكن من تشغيل البوصلة. </span>
+              } @else if (isDetectingLocation()) {
+                <span class="control-hint"> انتظر حتى يكتمل تحديث موقعك. </span>
+              } @else if (isLocationStale()) {
+                <span class="control-hint"> حدّث موقعك قبل تشغيل البوصلة المباشرة. </span>
+              }
+            </div>
+
+            @if (orientationMessage()) {
+              <div class="feedback-message" [class.error]="isOrientationError()" role="status">
+                @if (isOrientationError()) {
+                  <svg lucideCircleAlert aria-hidden="true"></svg>
+                } @else {
+                  <svg lucideInfo aria-hidden="true"></svg>
+                }
+
+                <span>{{ orientationMessage() }}</span>
+              </div>
+            }
+
+            @if (orientationStatus() === 'idle') {
+              <div class="sensor-notice">
+                <svg lucideSmartphone aria-hidden="true"></svg>
+
+                <span>
+                  تتطلب البوصلة المباشرة جهازًا يدعم مستشعرات الاتجاه، مثل الهواتف الذكية المتوافقة.
+                </span>
+              </div>
+            }
+          </article>
+        </div>
+      </div>
+
+      <article class="privacy-card reveal">
+        <span class="privacy-icon">
+          <svg lucideShieldCheck aria-hidden="true"></svg>
+        </span>
+
+        <div class="privacy-content">
+          <h3>خصوصيتك محفوظة</h3>
+
+          <p>
+            يتم حساب اتجاه القبلة على جهازك دون إرسال إحداثيات موقعك إلى خادم خارجي بواسطة هذه
+            الميزة. يُحفظ آخر موقع محليًا للاستخدام دون إنترنت، ويمكنك حذفه في أي وقت.
+          </p>
+        </div>
+      </article>
+    </div>
+
+    <section class="instructions-section">
+      <div class="section-heading">
+        <span class="section-eyebrow">
+          <span class="eyebrow-dot"></span>
+          دليل الاستخدام
+        </span>
+
+        <h2>للحصول على اتجاه أكثر دقة</h2>
+
+        <p>اتبع هذه الإرشادات عند استخدام البوصلة المباشرة.</p>
+      </div>
+
+      <div class="instructions-grid">
+        <article class="instruction-card reveal">
+          <span class="instruction-icon">
+            <svg lucideSmartphone aria-hidden="true"></svg>
+          </span>
+
+          <h3>ضع هاتفك بشكل أفقي</h3>
+
+          <p>حافظ على استواء الهاتف قدر الإمكان، واجعل الشاشة متجهة إلى الأعلى.</p>
+        </article>
+
+        <article class="instruction-card reveal">
+          <span class="instruction-icon">
+            <svg lucideCompass aria-hidden="true"></svg>
+          </span>
+
+          <h3>عاير بوصلة هاتفك</h3>
+
+          <p>حرّك الهاتف على شكل الرقم 8 إذا كانت قراءة الاتجاه غير مستقرة.</p>
+        </article>
+
+        <article class="instruction-card reveal">
+          <span class="instruction-icon">
+            <svg lucideCircleAlert aria-hidden="true"></svg>
+          </span>
+
+          <h3>ابتعد عن مصادر التشويش</h3>
+
+          <p>تجنب الأجسام المعدنية والمغناطيسية التي قد تؤثر على مستشعر الاتجاه.</p>
+        </article>
+      </div>
+
+      <div class="accuracy-note">
+        <svg lucideInfo aria-hidden="true"></svg>
+
+        <p>
+          يتم حساب زاوية القبلة بالنسبة للشمال الحقيقي. يعتمد الاتجاه المباشر على مستشعرات هاتفك،
+          وقد تتأثر دقته بالفرق بين الشمال المغناطيسي والحقيقي أو بمصادر التشويش المحيطة. تحقق من
+          الاتجاه عند الحاجة.
+        </p>
+      </div>
+    </section>
+  </div>
+</section>

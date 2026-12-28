@@ -30,6 +30,7 @@ export class Footer {
     { label: 'الأذكار', route: '/azkar' },
     { label: 'الأحاديث', route: '/hadith' },
     { label: 'التقويم الإسلامي', route: '/calendar' },
+    { label: 'اتجاه القبلة', route: '/qibla' },
     { label: 'المفضلة', route: '/favorites' },
   ];
 

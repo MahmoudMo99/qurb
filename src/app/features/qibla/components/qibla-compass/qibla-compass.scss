@@ -1,0 +1,308 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.compass-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.8rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.compass-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.compass-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-secondary);
+}
+
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  color: var(--color-primary);
+  background: #edf3ea;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.mode-badge.live {
+  color: var(--color-primary-dark);
+  background: var(--color-secondary-light);
+}
+
+.compass-visual {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+.compass-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  direction: ltr;
+  user-select: none;
+}
+
+.compass-outer {
+  fill: var(--color-bg);
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.compass-face {
+  fill: var(--color-primary);
+  stroke: var(--color-primary-dark);
+  stroke-width: 2;
+}
+
+.compass-ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1;
+}
+
+.compass-inner-ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+
+.compass-tick {
+  stroke: rgba(255, 255, 255, 0.38);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.compass-tick.major {
+  stroke: var(--color-secondary-light);
+  stroke-width: 2;
+}
+
+.compass-guidance.near-alignment {
+  border-color: rgba(201, 162, 39, 0.3);
+  color: #80651c;
+  background: #f8efd7;
+  font-weight: 600;
+}
+
+.cardinal-label {
+  fill: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cardinal-label.north {
+  fill: var(--color-secondary-light);
+  font-weight: 700;
+}
+
+.device-marker {
+  fill: var(--color-secondary);
+}
+
+.needle-primary {
+  fill: var(--color-secondary-light);
+}
+
+.needle-secondary {
+  fill: #547969;
+}
+
+.kaaba-marker-bg {
+  fill: var(--color-secondary);
+}
+
+.kaaba-body {
+  fill: var(--color-primary-dark);
+}
+
+.kaaba-belt {
+  fill: none;
+  stroke: var(--color-secondary-light);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.compass-pivot-outer {
+  fill: var(--color-primary-dark);
+  stroke: var(--color-secondary);
+  stroke-width: 1.5;
+}
+
+.compass-pivot-inner {
+  fill: var(--color-secondary-light);
+}
+
+.compass-information {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.bearing-label {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.bearing-value {
+  color: var(--color-primary-dark);
+  font-size: clamp(2.8rem, 6vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.bearing-direction {
+  color: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.empty-title {
+  color: var(--color-primary-dark);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.empty-description {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+
+.compass-guidance {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  color: var(--color-muted);
+  background: var(--color-bg);
+  font-size: 0.825rem;
+  font-weight: 500;
+  line-height: 1.8;
+  text-align: center;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.compass-guidance.aligned {
+  border-color: rgba(15, 61, 46, 0.18);
+  color: var(--color-primary);
+  background: #edf3ea;
+}
+
+@media (max-width: 700px) {
+  .compass-card {
+    gap: 1.25rem;
+    padding: 1.5rem;
+  }
+
+  .compass-visual {
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 520px) {
+  .compass-card {
+    gap: 1rem;
+    padding: 1.15rem;
+    border-radius: var(--radius-md);
+  }
+
+  .compass-eyebrow {
+    font-size: 0.825rem;
+  }
+
+  .mode-badge {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.7rem;
+  }
+
+  .compass-visual {
+    max-width: 290px;
+  }
+
+  .bearing-value {
+    font-size: 3rem;
+  }
+
+  .bearing-direction {
+    font-size: 0.925rem;
+  }
+
+  .empty-title {
+    font-size: 1.15rem;
+  }
+
+  .compass-guidance {
+    padding: 0.75rem;
+    font-size: 0.775rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .compass-card {
+    padding: 0.9rem;
+  }
+
+  .compass-header {
+    gap: 0.5rem;
+  }
+
+  .compass-visual {
+    max-width: 250px;
+  }
+
+  .bearing-value {
+    font-size: 2.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compass-guidance {
+    transition: none;
+  }
+}

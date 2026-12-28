@@ -60,6 +60,16 @@
           <span>{{ locationMessage() }}</span>
         </p>
       }
+
+      <div class="prayer-quick-actions">
+        <a class="qibla-shortcut" routerLink="/qibla">
+          <svg lucideCompass aria-hidden="true"></svg>
+
+          <span>حدد اتجاه القبلة</span>
+
+          <svg class="shortcut-arrow" lucideArrowUpLeft aria-hidden="true"></svg>
+        </a>
+      </div>
     </header>
 
     @if (isLoading()) {

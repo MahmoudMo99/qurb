@@ -112,6 +112,28 @@ export const routes: Routes = [
   },
 
   {
+    path: 'khatma/read/:planId',
+    loadComponent: () =>
+      import('./features/quran/pages/surah-details/surah-details').then((m) => m.SurahDetails),
+    title: 'متابعة الختمة | قُرب Qurb',
+    data: {
+      khatmaReading: true,
+      robots: 'noindex, follow',
+      description: 'استكمل قراءة ختمتك في المصحف الكريم داخل قُرب، وتابع رحلتك مع القرآن.',
+    },
+  },
+
+  {
+    path: 'khatma',
+    loadComponent: () => import('./features/khatma/pages/khatma/khatma').then((m) => m.Khatma),
+    title: 'ختم القرآن الكريم | قُرب Qurb',
+    data: {
+      description:
+        'ابدأ رحلتك مع القرآن الكريم في قُرب، وأنشئ خطة ختمة تناسب وقتك، وتابع وردك اليومي وتقدم قراءتك.',
+    },
+  },
+
+  {
     path: '**',
     redirectTo: 'home',
   },

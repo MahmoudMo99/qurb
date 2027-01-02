@@ -28,6 +28,7 @@ export class Footer {
     { label: 'وردي اليومي', route: '/daily-wird' },
     { label: 'مواقيت الصلاة', route: '/prayer-times' },
     { label: 'الأذكار', route: '/azkar' },
+    { label: 'ختم القرآن', route: '/khatma' },
     { label: 'الأحاديث', route: '/hadith' },
     { label: 'التقويم الإسلامي', route: '/calendar' },
     { label: 'اتجاه القبلة', route: '/qibla' },

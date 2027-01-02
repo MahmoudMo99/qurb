@@ -1,5 +1,6 @@
 <section
   class="surah-page"
+  [class.khatma-reading]="isKhatmaReading"
   [class.focus-mode]="isFocusMode()"
   [class.show-focus-controls]="isFocusControlsVisible()"
   (pointerdown)="onFocusPointerDown($event)"
@@ -21,36 +22,38 @@
 
   <div class="container">
     <div class="top-actions">
-      <a class="back-link" routerLink="/quran">
+      <a class="back-link" [routerLink]="isKhatmaReading ? '/khatma' : '/quran'">
         <svg lucideArrowRight aria-hidden="true"></svg>
-        <span>العودة إلى السور</span>
+        <span>{{ isKhatmaReading ? 'العودة إلى ختمتي' : 'العودة إلى السور' }}</span>
       </a>
 
-      <div class="surah-nav">
-        @if (previousSurahNumber(); as previousNumber) {
-          <a [routerLink]="['/quran', previousNumber]">
-            <svg lucideChevronRight aria-hidden="true"></svg>
-            <span>السورة السابقة</span>
-          </a>
-        } @else {
-          <span class="disabled-link">
-            <svg lucideChevronRight aria-hidden="true"></svg>
-            <span>السورة السابقة</span>
-          </span>
-        }
+      @if (!isKhatmaReading) {
+        <div class="surah-nav">
+          @if (previousSurahNumber(); as previousNumber) {
+            <a [routerLink]="['/quran', previousNumber]">
+              <svg lucideChevronRight aria-hidden="true"></svg>
+              <span>السورة السابقة</span>
+            </a>
+          } @else {
+            <span class="disabled-link">
+              <svg lucideChevronRight aria-hidden="true"></svg>
+              <span>السورة السابقة</span>
+            </span>
+          }
 
-        @if (nextSurahNumber(); as nextNumber) {
-          <a [routerLink]="['/quran', nextNumber]">
-            <span>السورة التالية</span>
-            <svg lucideChevronLeft aria-hidden="true"></svg>
-          </a>
-        } @else {
-          <span class="disabled-link">
-            <span>السورة التالية</span>
-            <svg lucideChevronLeft aria-hidden="true"></svg>
-          </span>
-        }
-      </div>
+          @if (nextSurahNumber(); as nextNumber) {
+            <a [routerLink]="['/quran', nextNumber]">
+              <span>السورة التالية</span>
+              <svg lucideChevronLeft aria-hidden="true"></svg>
+            </a>
+          } @else {
+            <span class="disabled-link">
+              <span>السورة التالية</span>
+              <svg lucideChevronLeft aria-hidden="true"></svg>
+            </span>
+          }
+        </div>
+      }
     </div>
 
     @if (isLoading()) {
@@ -58,7 +61,7 @@
     } @else if (errorMessage()) {
       <app-page-state
         type="error"
-        title="تعذر تحميل السورة"
+        [title]="isKhatmaReading ? 'تعذر تحميل موضع الختمة' : 'تعذر تحميل السورة'"
         [message]="errorMessage()"
         [actionLabel]="canRetry() ? 'إعادة المحاولة' : ''"
         (action)="reloadSurah()"
@@ -67,7 +70,11 @@
       <header class="surah-hero reveal">
         <div class="surah-hero-top">
           <span class="section-badge">
-            {{ currentSurah.revelationType === 'Meccan' ? 'سورة مكية' : 'سورة مدنية' }}
+            @if (isKhatmaReading) {
+              جلسة قراءة الختمة
+            } @else {
+              {{ currentSurah.revelationType === 'Meccan' ? 'سورة مكية' : 'سورة مدنية' }}
+            }
           </span>
 
           @if (favoriteTargetSurah(); as favoriteSurah) {
@@ -118,6 +125,38 @@
             }
           }
         </div>
+
+        @if (isKhatmaReading && (khatmaPlan() || khatmaCompleted())) {
+          <div class="khatma-reader-progress">
+            <div class="khatma-reader-progress__heading">
+              <span>تقدم ختمتي</span>
+              <strong dir="ltr">{{ khatmaProgressPercentage().toFixed(1) }}%</strong>
+            </div>
+
+            <div
+              class="khatma-reader-progress__track"
+              role="progressbar"
+              aria-label="تقدم الختمة"
+              [attr.aria-valuemin]="0"
+              [attr.aria-valuemax]="khatmaTotalPages"
+              [attr.aria-valuenow]="khatmaCompletedPages()"
+            >
+              <div
+                class="khatma-reader-progress__fill"
+                [style.width.%]="khatmaProgressPercentage()"
+              ></div>
+            </div>
+
+            <div class="khatma-reader-progress__details">
+              <span>{{ khatmaCompletedPages() }} من {{ khatmaTotalPages }} صفحة مكتملة</span>
+              @if (khatmaNextPage(); as nextPage) {
+                <span>صفحة الاستكمال: {{ nextPage }}</span>
+              } @else if (khatmaCompleted()) {
+                <span>تمت الختمة</span>
+              }
+            </div>
+          </div>
+        }
       </header>
 
       @if (displayAyahs().length) {
@@ -158,22 +197,28 @@
             </div>
 
             <div class="reading-controls">
-              <div class="reading-mode-switch" aria-label="طريقة عرض القراءة">
-                <button
-                  type="button"
-                  [class.active]="readingMode() === 'surah'"
-                  (click)="setReadingMode('surah')"
-                >
-                  عرض السورة
-                </button>
+              <div
+                class="reading-mode-switch"
+                [class.khatma-focus-only]="isKhatmaReading"
+                [attr.aria-label]="isKhatmaReading ? 'وضع التركيز' : 'طريقة عرض القراءة'"
+              >
+                @if (!isKhatmaReading) {
+                  <button
+                    type="button"
+                    [class.active]="readingMode() === 'surah'"
+                    (click)="setReadingMode('surah')"
+                  >
+                    عرض السورة
+                  </button>
 
-                <button
-                  type="button"
-                  [class.active]="readingMode() === 'mushaf'"
-                  (click)="setReadingMode('mushaf')"
-                >
-                  عرض المصحف
-                </button>
+                  <button
+                    type="button"
+                    [class.active]="readingMode() === 'mushaf'"
+                    (click)="setReadingMode('mushaf')"
+                  >
+                    عرض المصحف
+                  </button>
+                }
 
                 <button
                   type="button"
@@ -394,56 +439,141 @@
               </button>
             </div>
           }
+
+          @if (isKhatmaReading) {
+            <div
+              class="khatma-reader-actions"
+              (pointerdown)="$event.stopPropagation()"
+              (pointermove)="$event.stopPropagation()"
+              (pointerup)="$event.stopPropagation()"
+              (click)="$event.stopPropagation()"
+            >
+              <div class="khatma-reader-actions__heading">
+                <div class="khatma-reader-actions__icon">
+                  <svg lucideBookOpen aria-hidden="true"></svg>
+                </div>
+
+                <div>
+                  <h2>تسجيل تقدم الختمة</h2>
+                  <p>الصفحة {{ currentMushafPage() }} من {{ khatmaTotalPages }}</p>
+                </div>
+
+                <span class="khatma-reader-actions__count">
+                  {{ khatmaCompletedPages() }}/{{ khatmaTotalPages }}
+                </span>
+              </div>
+
+              @if (khatmaCompleted()) {
+                <p class="khatma-reader-status completed" role="status">
+                  أتممت ختم القرآن الكريم، تقبّل الله منك.
+                </p>
+              } @else if (khatmaStorageError()) {
+                <p class="khatma-reader-status warning" role="alert">
+                  {{ khatmaStorageError() }}
+                </p>
+              } @else if (!khatmaPlan()) {
+                <p class="khatma-reader-status warning" role="alert">
+                  الختمة المطلوبة لم تعد متاحة. عُد إلى صفحة الختمة للمتابعة.
+                </p>
+              } @else if (isCurrentKhatmaPageCompleted()) {
+                <p class="khatma-reader-status completed" role="status">
+                  هذه الصفحة مكتملة بالفعل ضمن ختمتك.
+                </p>
+
+                <button
+                  type="button"
+                  class="khatma-reader-button secondary"
+                  (click)="goToKhatmaResumePage()"
+                >
+                  الانتقال إلى صفحة الاستكمال ({{ khatmaNextPage() }})
+                  <svg lucideChevronLeft aria-hidden="true"></svg>
+                </button>
+              } @else if (canRecordKhatmaPage()) {
+                <button type="button" class="khatma-reader-button" (click)="recordKhatmaPage()">
+                  <span>
+                    {{
+                      currentMushafPage() === khatmaTotalPages
+                        ? 'أتممت الصفحة الأخيرة — إتمام الختمة'
+                        : 'أتممت قراءة الصفحة — التالي'
+                    }}
+                  </span>
+                  <svg lucideChevronLeft aria-hidden="true"></svg>
+                </button>
+
+                <p class="khatma-reader-hint">لا تُحتسب الصفحة إلا بعد تأكيد إتمام قراءتها.</p>
+              } @else if (khatmaNextPage(); as nextPage) {
+                <p class="khatma-reader-status warning" role="status">
+                  يجب تسجيل الصفحات بالترتيب، بدايةً من صفحة {{ nextPage }}.
+                </p>
+
+                <button
+                  type="button"
+                  class="khatma-reader-button secondary"
+                  (click)="goToKhatmaResumePage()"
+                >
+                  العودة إلى صفحة الاستكمال ({{ nextPage }})
+                  <svg lucideChevronLeft aria-hidden="true"></svg>
+                </button>
+              }
+
+              <a class="khatma-reader-return" routerLink="/khatma">
+                <svg lucideArrowRight aria-hidden="true"></svg>
+                <span>العودة إلى ختمتي</span>
+              </a>
+            </div>
+          }
         </article>
 
-        <div class="bottom-navigation" aria-label="التنقل بين السور">
-          @if (previousSurahNumber(); as previousNumber) {
-            <a
-              class="bottom-surah-link previous-surah"
-              [routerLink]="['/quran', previousNumber]"
-              aria-label="الانتقال إلى السورة السابقة"
-            >
-              <svg lucideChevronRight aria-hidden="true"></svg>
-              <span class="desktop-label">السورة السابقة</span>
-              <span class="mobile-label">سورة سابقة</span>
-            </a>
-          } @else {
-            <span
-              class="bottom-surah-link previous-surah disabled-link"
-              aria-label="لا توجد سورة سابقة"
-            >
-              <svg lucideChevronRight aria-hidden="true"></svg>
-              <span class="desktop-label">السورة السابقة</span>
-              <span class="mobile-label">سورة سابقة</span>
-            </span>
-          }
+        @if (!isKhatmaReading) {
+          <div class="bottom-navigation" aria-label="التنقل بين السور">
+            @if (previousSurahNumber(); as previousNumber) {
+              <a
+                class="bottom-surah-link previous-surah"
+                [routerLink]="['/quran', previousNumber]"
+                aria-label="الانتقال إلى السورة السابقة"
+              >
+                <svg lucideChevronRight aria-hidden="true"></svg>
+                <span class="desktop-label">السورة السابقة</span>
+                <span class="mobile-label">سورة سابقة</span>
+              </a>
+            } @else {
+              <span
+                class="bottom-surah-link previous-surah disabled-link"
+                aria-label="لا توجد سورة سابقة"
+              >
+                <svg lucideChevronRight aria-hidden="true"></svg>
+                <span class="desktop-label">السورة السابقة</span>
+                <span class="mobile-label">سورة سابقة</span>
+              </span>
+            }
 
-          <a class="all-surahs-link" routerLink="/quran" aria-label="العودة إلى كل السور">
-            <svg lucideList aria-hidden="true"></svg>
-            <span>كل السور</span>
-          </a>
-
-          @if (nextSurahNumber(); as nextNumber) {
-            <a
-              class="bottom-surah-link next-surah"
-              [routerLink]="['/quran', nextNumber]"
-              aria-label="الانتقال إلى السورة التالية"
-            >
-              <span class="desktop-label">السورة التالية</span>
-              <span class="mobile-label">سورة تالية</span>
-              <svg lucideChevronLeft aria-hidden="true"></svg>
+            <a class="all-surahs-link" routerLink="/quran" aria-label="العودة إلى كل السور">
+              <svg lucideList aria-hidden="true"></svg>
+              <span>كل السور</span>
             </a>
-          } @else {
-            <span
-              class="bottom-surah-link next-surah disabled-link"
-              aria-label="لا توجد سورة تالية"
-            >
-              <span class="desktop-label">السورة التالية</span>
-              <span class="mobile-label">سورة تالية</span>
-              <svg lucideChevronLeft aria-hidden="true"></svg>
-            </span>
-          }
-        </div>
+
+            @if (nextSurahNumber(); as nextNumber) {
+              <a
+                class="bottom-surah-link next-surah"
+                [routerLink]="['/quran', nextNumber]"
+                aria-label="الانتقال إلى السورة التالية"
+              >
+                <span class="desktop-label">السورة التالية</span>
+                <span class="mobile-label">سورة تالية</span>
+                <svg lucideChevronLeft aria-hidden="true"></svg>
+              </a>
+            } @else {
+              <span
+                class="bottom-surah-link next-surah disabled-link"
+                aria-label="لا توجد سورة تالية"
+              >
+                <span class="desktop-label">السورة التالية</span>
+                <span class="mobile-label">سورة تالية</span>
+                <svg lucideChevronLeft aria-hidden="true"></svg>
+              </span>
+            }
+          </div>
+        }
       } @else {
         <app-page-state
           type="empty"

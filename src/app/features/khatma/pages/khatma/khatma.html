@@ -1,0 +1,857 @@
+<section class="khatma-page">
+  <div class="container">
+    <header class="page-hero reveal">
+      <span class="section-eyebrow">
+        <span class="eyebrow-dot"></span>
+        رحلتك مع القرآن
+      </span>
+
+      <h1>
+        ختمةٌ
+        <span>تقرّبك.</span>
+      </h1>
+
+      <p>اجعل للقرآن نصيبًا من يومك، وابدأ رحلة ختمتك بخطة تناسب وقتك، وتابع تقدمك خطوة بخطوة.</p>
+    </header>
+
+    <div class="khatma-content">
+      @if (storageError()) {
+        <div class="feedback-message error" role="alert">
+          <svg lucideCircleAlert aria-hidden="true"></svg>
+          <span>{{ storageError() }}</span>
+        </div>
+      }
+
+      @if (managementMessage()) {
+        <div class="management-success" role="status">
+          <svg lucideCheck aria-hidden="true"></svg>
+          <span>{{ managementMessage() }}</span>
+        </div>
+      }
+
+      @if (completionMessage()) {
+        <article class="completion-card reveal" role="status">
+          <span class="completion-icon">
+            <svg lucideCheck aria-hidden="true"></svg>
+          </span>
+
+          <div>
+            <h2>هنيئًا لك إتمام الختمة</h2>
+            <p>{{ completionMessage() }}</p>
+          </div>
+        </article>
+      }
+
+      @if (activePlan(); as plan) {
+        <article class="active-plan-card reveal">
+          <div class="active-plan-header">
+            <div>
+              <span class="active-eyebrow">رحلتك مستمرة</span>
+              <h2>ختمتي الحالية</h2>
+              <p>خطة قراءة خلال {{ plan.schedule.durationDays }} يومًا</p>
+            </div>
+
+            <span class="active-plan-icon">
+              <svg lucideBookOpen aria-hidden="true"></svg>
+            </span>
+          </div>
+
+          <div class="progress-heading">
+            <strong dir="ltr"> {{ progressPercentage().toFixed(1) }}% </strong>
+
+            <span> {{ plan.completedThroughPage }} من {{ totalPages }} صفحة </span>
+          </div>
+
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="تقدم الختمة"
+            [attr.aria-valuenow]="plan.completedThroughPage"
+            [attr.aria-valuemin]="0"
+            [attr.aria-valuemax]="totalPages"
+          >
+            <div class="progress-fill" [style.width.%]="progressPercentage()"></div>
+          </div>
+
+          <div class="active-plan-stats">
+            <div class="active-stat">
+              <strong>{{ plan.completedThroughPage }}</strong>
+              <span>صفحة مكتملة</span>
+            </div>
+
+            <div class="active-stat">
+              <strong>{{ totalPages - plan.completedThroughPage }}</strong>
+              <span>صفحة متبقية</span>
+            </div>
+
+            <div class="active-stat">
+              <strong>{{ plan.completedThroughPage + 1 }}</strong>
+              <span>صفحة الاستكمال</span>
+            </div>
+          </div>
+
+          <div class="active-plan-footer">
+            <div class="plan-date-item">
+              <svg lucideCalendarDays aria-hidden="true"></svg>
+              <span>البداية: {{ formatDate(plan.startedOn) }}</span>
+            </div>
+
+            @if (targetEndDate(); as endDate) {
+              <div class="plan-date-item">
+                <svg lucideClock aria-hidden="true"></svg>
+                <span>الإتمام المتوقع: {{ formatDate(endDate) }}</span>
+              </div>
+            }
+
+            <span
+              class="schedule-status"
+              [class.attention]="scheduleStatus() === 'behind' || scheduleStatus() === 'overdue'"
+              role="status"
+            >
+              <span class="status-dot"></span>
+              {{ scheduleStatusLabel() }}
+            </span>
+          </div>
+        </article>
+
+        <div class="dashboard-grid">
+          <article class="dashboard-card reveal">
+            <div class="setup-header">
+              <span class="setup-icon">
+                <svg lucideBookOpen aria-hidden="true"></svg>
+              </span>
+
+              <div>
+                <span class="card-eyebrow">خطوة اليوم</span>
+
+                <h2>
+                  {{ scheduleStatus() === 'overdue' ? 'القراءة المتبقية' : 'ورد اليوم' }}
+                </h2>
+              </div>
+            </div>
+
+            @if (scheduleStatus() === 'not-started') {
+              <div class="daily-empty-state">
+                <span class="daily-empty-icon">
+                  <svg lucideCalendarDays aria-hidden="true"></svg>
+                </span>
+
+                <h3>رحلتك تبدأ قريبًا</h3>
+
+                <p>
+                  تبدأ خطة قراءتك في
+                  {{ formatDate(plan.schedule.startDate) }}.
+                </p>
+              </div>
+            } @else if (remainingReading(); as range) {
+              @if (todayPortion(); as portion) {
+                <p class="card-description">
+                  اليوم {{ portion.dayNumber }} من
+                  {{ plan.schedule.durationDays }}
+                  في جدول القراءة الحالي.
+                </p>
+              }
+
+              <div class="daily-reading-summary">
+                <span>الصفحات المطلوبة لاستكمال المستهدف</span>
+
+                <strong>
+                  {{ remainingReadingCount() }}
+                  <small>صفحة</small>
+                </strong>
+
+                <div class="reading-page-range">
+                  <span>من صفحة {{ range.startPage }}</span>
+                  <span class="range-divider"></span>
+                  <span>إلى صفحة {{ range.endPage }}</span>
+                </div>
+              </div>
+
+              @if (readingRange(); as reading) {
+                <div class="reading-boundaries">
+                  <div class="reading-boundary">
+                    <span class="boundary-dot"></span>
+
+                    <div>
+                      <span>بداية القراءة</span>
+
+                      <strong>سورة {{ reading.start.surahName }}</strong>
+
+                      <small>
+                        الآية {{ reading.start.ayahNumber }} · الجزء {{ reading.start.juz }}
+                      </small>
+                    </div>
+                  </div>
+
+                  <div class="reading-boundary">
+                    <span class="boundary-dot end"></span>
+
+                    <div>
+                      <span>نهاية القراءة</span>
+
+                      <strong>سورة {{ reading.end.surahName }}</strong>
+
+                      <small>
+                        الآية {{ reading.end.ayahNumber }} · الجزء {{ reading.end.juz }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              }
+
+              @if (scheduleStatus() === 'behind') {
+                <div class="dashboard-hint">
+                  <svg lucideInfo aria-hidden="true"></svg>
+
+                  <span> يشمل هذا المقدار الصفحات المتبقية من الأيام السابقة. </span>
+                </div>
+              }
+            } @else {
+              <div class="daily-empty-state">
+                <span class="daily-empty-icon">
+                  <svg lucideCheck aria-hidden="true"></svg>
+                </span>
+
+                <h3>أتممت ورد اليوم</h3>
+
+                <p>تقبّل الله منك. يمكنك مواصلة القراءة أو استكمال رحلتك غدًا.</p>
+              </div>
+            }
+
+            @if (scheduleStatus() !== 'not-started' && !storageError()) {
+              <a
+                class="dashboard-primary-button continue-reading-button"
+                [routerLink]="['/khatma/read', plan.id]"
+              >
+                <svg lucideBookOpen aria-hidden="true"></svg>
+
+                <span>
+                  {{ remainingReading() ? 'متابعة القراءة' : 'مواصلة القراءة' }}
+                </span>
+
+                <svg lucideArrowLeft aria-hidden="true"></svg>
+              </a>
+            }
+          </article>
+
+          <article class="dashboard-card reveal">
+            <div class="setup-header">
+              <span class="setup-icon">
+                <svg lucideCheck aria-hidden="true"></svg>
+              </span>
+
+              <div>
+                <span class="card-eyebrow">تابع رحلتك</span>
+                <h2>تسجيل القراءة</h2>
+              </div>
+            </div>
+
+            <p class="card-description">
+              سجّل الصفحات التي أتممت قراءتها، سواء قرأتها داخل قُرب أو من مصحفك الورقي.
+            </p>
+
+            <div class="recording-fields">
+              <div class="form-field">
+                <label>بداية القراءة</label>
+
+                <div class="fixed-page-field">
+                  <span>صفحة</span>
+                  <strong>{{ nextReadingPage() }}</strong>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="reading-end-page">آخر صفحة أتممتها</label>
+
+                <input
+                  #readingEndField
+                  id="reading-end-page"
+                  type="number"
+                  inputmode="numeric"
+                  step="1"
+                  [min]="nextReadingPage() ?? 1"
+                  [max]="totalPages"
+                  [value]="readingEndInput() ?? nextReadingPage() ?? ''"
+                  [disabled]="scheduleStatus() === 'not-started' || !!storageError()"
+                  (input)="updateReadingEndPage(readingEndField.value)"
+                />
+              </div>
+            </div>
+
+            <div class="recording-summary">
+              <span>عدد الصفحات المراد تسجيلها</span>
+              <strong>{{ recordingPageCount() }}</strong>
+            </div>
+
+            <div class="recording-actions">
+              <button
+                class="dashboard-primary-button"
+                type="button"
+                [disabled]="!canRecordReading()"
+                (click)="recordReading()"
+              >
+                <svg lucideCheck aria-hidden="true"></svg>
+                <span>تأكيد إتمام القراءة</span>
+              </button>
+
+              <span class="recording-hint">
+                سجّل الصفحات التي أتممت قراءتها بالفعل، دون تجاوز أي صفحة.
+              </span>
+            </div>
+
+            @if (scheduleStatus() === 'not-started') {
+              <div class="dashboard-hint">
+                <svg lucideInfo aria-hidden="true"></svg>
+                <span>يمكنك تسجيل القراءة عند حلول تاريخ بداية الختمة.</span>
+              </div>
+            }
+
+            @if (readingError()) {
+              <div class="feedback-message error" role="alert">
+                <svg lucideCircleAlert aria-hidden="true"></svg>
+                <span>{{ readingError() }}</span>
+              </div>
+            }
+          </article>
+        </div>
+
+        <article class="dashboard-card juz-card reveal">
+          <div class="juz-header">
+            <div class="setup-header">
+              <span class="setup-icon">
+                <svg lucideBookOpen aria-hidden="true"></svg>
+              </span>
+
+              <div>
+                <span class="card-eyebrow">رحلتك مع المصحف</span>
+                <h2>الأجزاء الثلاثون</h2>
+              </div>
+            </div>
+
+            @if (progress(); as stats) {
+              <span class="juz-count"> {{ stats.completedJuz }} من 30 جزءًا </span>
+            }
+          </div>
+
+          <p class="card-description">
+            تابع تقدمك في أجزاء القرآن الكريم حسب الصفحات التي أتممت قراءتها.
+          </p>
+
+          @if (metadataLoading()) {
+            <div class="metadata-loading" role="status">جاري تحميل بيانات المصحف...</div>
+          } @else if (metadataError()) {
+            <div class="feedback-message error" role="alert">
+              <svg lucideCircleAlert aria-hidden="true"></svg>
+              <span>{{ metadataError() }}</span>
+            </div>
+
+            <button class="dashboard-secondary-button" type="button" (click)="loadMetadata()">
+              إعادة المحاولة
+            </button>
+          } @else {
+            <div class="juz-grid">
+              @for (juz of juzProgress(); track juz.juz) {
+                <div
+                  class="juz-item"
+                  [class.completed]="juz.status === 'completed'"
+                  [class.in-progress]="juz.status === 'in-progress'"
+                  [attr.aria-label]="
+                    'الجزء ' +
+                    juz.juz +
+                    '، ' +
+                    juz.completedPages +
+                    ' من ' +
+                    juz.totalPages +
+                    ' صفحة'
+                  "
+                >
+                  <div class="juz-item-header">
+                    <span>الجزء</span>
+
+                    @if (juz.status === 'completed') {
+                      <svg lucideCheck aria-hidden="true"></svg>
+                    }
+                  </div>
+
+                  <strong>{{ juz.juz }}</strong>
+
+                  <div class="juz-progress-track">
+                    <div class="juz-progress-fill" [style.width.%]="juz.percentage"></div>
+                  </div>
+
+                  <small> {{ juz.completedPages }}/{{ juz.totalPages }} صفحة </small>
+                </div>
+              }
+            </div>
+
+            <div class="juz-legend">
+              <span>
+                <i class="legend-dot completed"></i>
+                مكتمل
+              </span>
+
+              <span>
+                <i class="legend-dot in-progress"></i>
+                قيد القراءة
+              </span>
+
+              <span>
+                <i class="legend-dot pending"></i>
+                متبقي
+              </span>
+            </div>
+          }
+        </article>
+
+        <article class="dashboard-card management-card reveal">
+          <div class="setup-header">
+            <span class="setup-icon">
+              <svg lucideCalendarDays aria-hidden="true"></svg>
+            </span>
+
+            <div>
+              <span class="card-eyebrow">خطتك كما تناسبك</span>
+              <h2>إدارة الختمة</h2>
+            </div>
+          </div>
+
+          <p class="card-description">
+            يمكنك تعديل جدول القراءة بما يتناسب مع وقتك، أو إنهاء الخطة الحالية والبدء من جديد.
+          </p>
+
+          <div class="management-actions">
+            <button
+              class="dashboard-secondary-button"
+              type="button"
+              [disabled]="!!storageError()"
+              [attr.aria-expanded]="managementMode() === 'reschedule'"
+              (click)="openReschedule()"
+            >
+              <svg lucideCalendarDays aria-hidden="true"></svg>
+              <span>إعادة جدولة الختمة</span>
+            </button>
+
+            <button
+              class="cancel-plan-button"
+              type="button"
+              aria-haspopup="dialog"
+              [disabled]="!!storageError()"
+              (click)="openCancelConfirmation()"
+            >
+              <span>إلغاء الختمة الحالية</span>
+            </button>
+          </div>
+
+          @if (managementMode() === 'reschedule') {
+            <form class="management-panel" (submit)="confirmReschedule($event)">
+              <div class="management-panel-heading">
+                <h3>جدول قراءة جديد</h3>
+
+                <p>سنعيد توزيع الصفحات المتبقية فقط، دون تغيير ما أتممت قراءته.</p>
+              </div>
+
+              <div class="reschedule-stats">
+                <div class="reschedule-stat">
+                  <strong>{{ plan.completedThroughPage }}</strong>
+                  <span>صفحة مكتملة</span>
+                </div>
+
+                <div class="reschedule-stat">
+                  <strong>{{ remainingPlanPages() }}</strong>
+                  <span>صفحة متبقية</span>
+                </div>
+
+                <div class="reschedule-stat">
+                  <strong>{{ nextReadingPage() }}</strong>
+                  <span>صفحة الاستكمال</span>
+                </div>
+              </div>
+
+              <div class="reschedule-fields">
+                <div class="form-field">
+                  <label for="reschedule-duration"> المدة الجديدة بالأيام </label>
+
+                  <input
+                    #rescheduleDurationField
+                    id="reschedule-duration"
+                    type="number"
+                    inputmode="numeric"
+                    step="1"
+                    min="1"
+                    [max]="remainingPlanPages()"
+                    [value]="rescheduleDuration() ?? ''"
+                    (input)="updateRescheduleDuration(rescheduleDurationField.valueAsNumber)"
+                    required
+                  />
+
+                  <span class="field-hint">
+                    من يوم واحد إلى {{ remainingPlanPages() }} يومًا.
+                  </span>
+                </div>
+
+                <div class="form-field">
+                  <label for="reschedule-start-date"> بداية الجدول الجديد </label>
+
+                  <input
+                    #rescheduleDateField
+                    id="reschedule-start-date"
+                    type="date"
+                    [min]="minimumRescheduleDate()"
+                    [value]="rescheduleStartDate()"
+                    (input)="updateRescheduleStartDate(rescheduleDateField.value)"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="reschedule-preview">
+                <div>
+                  <span>الورد اليومي الجديد</span>
+
+                  <strong> {{ rescheduleDailyPages() }} صفحة </strong>
+                </div>
+
+                <div>
+                  <span>الإتمام المتوقع</span>
+
+                  @if (rescheduleEndDate(); as endDate) {
+                    <strong>{{ formatDate(endDate) }}</strong>
+                  } @else {
+                    <strong>—</strong>
+                  }
+                </div>
+              </div>
+
+              <div class="dashboard-hint">
+                <svg lucideInfo aria-hidden="true"></svg>
+
+                <span> سيظل تقدم القراءة وتاريخ بداية ختمتك الأصلي محفوظين. </span>
+              </div>
+
+              <div class="management-panel-actions">
+                <button
+                  class="dashboard-primary-button"
+                  type="submit"
+                  [disabled]="!canReschedule()"
+                >
+                  <svg lucideCheck aria-hidden="true"></svg>
+                  <span>حفظ الجدول الجديد</span>
+                </button>
+
+                <button
+                  class="dashboard-secondary-button"
+                  type="button"
+                  (click)="closeManagement()"
+                >
+                  تراجع
+                </button>
+              </div>
+            </form>
+          }
+
+          @if (managementError()) {
+            <div class="feedback-message error" role="alert">
+              <svg lucideCircleAlert aria-hidden="true"></svg>
+              <span>{{ managementError() }}</span>
+            </div>
+          }
+        </article>
+      } @else {
+        <form class="create-plan-form" (submit)="startPlan($event)">
+          <div class="create-layout">
+            <article class="setup-card reveal">
+              <div class="setup-header">
+                <span class="setup-icon">
+                  <svg lucideBookOpen aria-hidden="true"></svg>
+                </span>
+
+                <div>
+                  <span class="card-eyebrow">الخطوة الأولى</span>
+
+                  <h2>
+                    {{ completedKhatmaCount() > 0 ? 'ابدأ ختمة جديدة' : 'ابدأ ختمتك الأولى' }}
+                  </h2>
+                </div>
+              </div>
+
+              <p class="card-description">
+                اختر مدة القراءة التي تناسبك، وسنوزع صفحات المصحف على أيام الخطة بصورة متوازنة.
+              </p>
+
+              <div class="presets-grid">
+                @for (preset of presets; track preset.days) {
+                  <button
+                    class="preset-card"
+                    type="button"
+                    [class.selected]="!isCustomPlan() && selectedPreset() === preset.days"
+                    [attr.aria-pressed]="!isCustomPlan() && selectedPreset() === preset.days"
+                    (click)="selectPreset(preset.days)"
+                  >
+                    <div class="preset-header">
+                      <strong>{{ preset.label }}</strong>
+
+                      <span class="selection-indicator">
+                        @if (!isCustomPlan() && selectedPreset() === preset.days) {
+                          <svg lucideCheck aria-hidden="true"></svg>
+                        }
+                      </span>
+                    </div>
+
+                    <span class="preset-description">
+                      {{ preset.description }}
+                    </span>
+
+                    <div class="preset-pages">
+                      <strong dir="ltr">
+                        {{ getDailyPageRange(preset.days) }}
+                      </strong>
+
+                      <span>صفحة يوميًا</span>
+                    </div>
+                  </button>
+                }
+              </div>
+
+              <button
+                class="custom-plan-button"
+                type="button"
+                [class.selected]="isCustomPlan()"
+                [attr.aria-pressed]="isCustomPlan()"
+                (click)="selectCustomPlan()"
+              >
+                <span class="custom-plan-icon">
+                  <svg lucideClock aria-hidden="true"></svg>
+                </span>
+
+                <span class="custom-plan-content">
+                  <strong>مدة مخصصة</strong>
+                  <span>حدد عدد الأيام المناسب لك</span>
+                </span>
+
+                <span class="selection-indicator">
+                  @if (isCustomPlan()) {
+                    <svg lucideCheck aria-hidden="true"></svg>
+                  }
+                </span>
+              </button>
+
+              @if (isCustomPlan()) {
+                <div class="form-field">
+                  <label for="custom-duration">مدة الختمة بالأيام</label>
+
+                  <input
+                    #durationInput
+                    id="custom-duration"
+                    type="number"
+                    inputmode="numeric"
+                    step="1"
+                    [min]="minDuration"
+                    [max]="maxDuration"
+                    [value]="customDuration() ?? ''"
+                    (input)="updateCustomDuration(durationInput.valueAsNumber)"
+                    required
+                  />
+
+                  <span class="field-hint">
+                    يمكنك اختيار مدة من {{ minDuration }} إلى {{ maxDuration }} يومًا.
+                  </span>
+                </div>
+              }
+            </article>
+
+            <div class="plan-sidebar">
+              <article class="setup-card date-card reveal">
+                <div class="setup-header">
+                  <span class="setup-icon">
+                    <svg lucideCalendarDays aria-hidden="true"></svg>
+                  </span>
+
+                  <div>
+                    <span class="card-eyebrow">الخطوة الثانية</span>
+                    <h2>موعد البداية</h2>
+                  </div>
+                </div>
+
+                <p class="card-description">ابدأ اليوم، أو اختر موعدًا يناسبك لبداية رحلتك.</p>
+
+                <div class="form-field">
+                  <label for="start-date">تاريخ بداية الختمة</label>
+
+                  <input
+                    #dateInput
+                    id="start-date"
+                    type="date"
+                    [min]="today()"
+                    [value]="startDate()"
+                    (input)="updateStartDate(dateInput.value)"
+                    required
+                  />
+                </div>
+              </article>
+
+              <article class="plan-preview reveal">
+                <div class="preview-header">
+                  <div>
+                    <span class="preview-eyebrow">خطتك مع القرآن</span>
+                    <h2>ملخص الختمة</h2>
+                  </div>
+
+                  <span class="preview-icon">
+                    <svg lucideBookOpen aria-hidden="true"></svg>
+                  </span>
+                </div>
+
+                <div class="preview-stats">
+                  <div class="preview-stat">
+                    <strong>{{ totalPages }}</strong>
+                    <span>صفحة</span>
+                  </div>
+
+                  <div class="preview-stat">
+                    <strong>
+                      {{ previewSchedule()?.durationDays ?? '—' }}
+                    </strong>
+
+                    <span>يومًا</span>
+                  </div>
+
+                  <div class="preview-stat">
+                    <strong dir="ltr">{{ dailyPageRange() }}</strong>
+                    <span>صفحة يوميًا</span>
+                  </div>
+                </div>
+
+                <div class="preview-dates">
+                  <div class="preview-date">
+                    <span>تاريخ البداية</span>
+
+                    <strong>
+                      {{ previewSchedule() ? formatDate(startDate()) : '—' }}
+                    </strong>
+                  </div>
+
+                  <div class="preview-date">
+                    <span>الإتمام المتوقع</span>
+
+                    @if (previewEndDate(); as endDate) {
+                      <strong>{{ formatDate(endDate) }}</strong>
+                    } @else {
+                      <strong>—</strong>
+                    }
+                  </div>
+                </div>
+
+                <button class="start-button" type="submit" [disabled]="!canStartPlan()">
+                  <span>ابدأ ختمتي</span>
+                  <svg lucideArrowLeft aria-hidden="true"></svg>
+                </button>
+
+                <p class="preview-hint">
+                  يمكنك إعادة توزيع الصفحات المتبقية لاحقًا بما يتناسب مع وقتك.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          @if (formError()) {
+            <div class="feedback-message error" role="alert">
+              <svg lucideCircleAlert aria-hidden="true"></svg>
+              <span>{{ formError() }}</span>
+            </div>
+          }
+        </form>
+      }
+
+      <article class="dashboard-card history-card reveal">
+        <div class="history-header">
+          <div class="setup-header">
+            <span class="setup-icon">
+              <svg lucideBookOpen aria-hidden="true"></svg>
+            </span>
+
+            <div>
+              <span class="card-eyebrow">أثر رحلتك</span>
+              <h2>سجل الختمات</h2>
+            </div>
+          </div>
+
+          <span class="history-count"> {{ completedKhatmaCount() }} ختمة مكتملة </span>
+        </div>
+
+        @if (history().length) {
+          <p class="card-description">احتفظ بذكرى رحلاتك المكتملة مع القرآن الكريم.</p>
+
+          <div class="history-list">
+            @for (item of history(); track item.id) {
+              <div class="history-item">
+                <span class="history-item-icon">
+                  <svg lucideCheck aria-hidden="true"></svg>
+                </span>
+
+                <div class="history-item-content">
+                  <strong>ختمة مكتملة</strong>
+
+                  <span> تم الإتمام في {{ formatHistoryDate(item.completedAt) }} </span>
+                </div>
+
+                <div class="history-item-date">
+                  <span>تاريخ البداية</span>
+                  <strong>{{ formatDate(item.startedOn) }}</strong>
+                </div>
+
+                <div class="history-item-date">
+                  <span>الإتمام المخطط له</span>
+                  <strong>{{ formatDate(item.targetEndDate) }}</strong>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="history-empty">
+            <span class="history-empty-icon">
+              <svg lucideBookOpen aria-hidden="true"></svg>
+            </span>
+
+            <div>
+              <h3>هنا تبدأ حكاية ختماتك</h3>
+
+              <p>ستظهر ختماتك المكتملة هنا بعد إتمام قراءة القرآن الكريم.</p>
+            </div>
+          </div>
+        }
+      </article>
+
+      <article class="privacy-card reveal">
+        <span class="privacy-icon">
+          <svg lucideShieldCheck aria-hidden="true"></svg>
+        </span>
+
+        <div>
+          <h3>رحلتك خاصة بك</h3>
+
+          <p>
+            تُحفظ ختمتك وتقدم قراءتك محليًا على جهازك، دون الحاجة إلى إنشاء حساب أو إرسال بياناتك
+            إلى خادم خارجي.
+          </p>
+        </div>
+      </article>
+
+      <div class="reading-note">
+        <svg lucideInfo aria-hidden="true"></svg>
+
+        <p>
+          تُوزع الخطة حسب صفحات المصحف، وقد يختلف مقدار القراءة بين يوم وآخر بصفحة واحدة للحفاظ على
+          توازن الخطة.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-confirmation-dialog
+  title="إلغاء الختمة الحالية"
+  message="هل أنت متأكد من رغبتك في إلغاء الختمة الحالية؟ سيتم حذف خطة الختمة وتقدمها، دون التأثير على ختماتك السابقة أو علامة القراءة أو بياناتك الأخرى داخل قُرب. لا يمكن التراجع عن هذا الإجراء."
+  confirmLabel="تأكيد الإلغاء"
+  cancelLabel="الاحتفاظ بختمتي"
+  (confirmed)="confirmCancelPlan()"
+/>

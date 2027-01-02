@@ -6,7 +6,8 @@
 
         <h2 id="features-title">كل ما يُعينك على الطاعة، بين يديك.</h2>
         <p>
-          من القرآن الكريم إلى أذكار يومك ومواقيت صلاتك واتجاه قبلتك، كل قسم قريب منك بخطوة واحدة.
+          من قراءة القرآن وختمه إلى أذكار يومك ومواقيت صلاتك واتجاه قبلتك، كل قسم قريب منك بخطوة
+          واحدة.
         </p>
       </div>
     </div>
@@ -40,6 +41,68 @@
             ابدأ القراءة
             <svg lucideArrowUpLeft aria-hidden="true"></svg>
           </span>
+        </div>
+      </a>
+
+      <a
+        routerLink="/khatma"
+        class="feature-card feature-card--khatma"
+        [class.has-active-khatma]="activeKhatma() && !khatmaStorageError()"
+      >
+        <div class="feature-card-top">
+          <span class="feature-icon">
+            <svg lucideBookMarked aria-hidden="true"></svg>
+          </span>
+
+          <span class="feature-arrow">
+            <svg lucideArrowUpLeft aria-hidden="true"></svg>
+          </span>
+        </div>
+
+        <div class="feature-card-content">
+          @if (khatmaStorageError()) {
+            <h3>ختم القرآن</h3>
+
+            <p>تعذر استعادة تقدم ختمتك، يمكنك مراجعة بياناتها من صفحة الختمة.</p>
+
+            <span class="feature-action">
+              عرض الختمة
+              <svg lucideArrowUpLeft aria-hidden="true"></svg>
+            </span>
+          } @else if (activeKhatma()) {
+            <h3>ختمتي الحالية</h3>
+
+            <p>واصل رحلتك مع القرآن، فكل صفحة تقرّبك.</p>
+
+            <div class="khatma-card-progress">
+              <div class="khatma-card-progress-info">
+                <span> {{ khatmaCompletedPages() }} من {{ khatmaTotalPages }} صفحة </span>
+
+                <strong>{{ khatmaProgressPercentage() }}%</strong>
+              </div>
+
+              <progress
+                class="khatma-card-progress-track"
+                [value]="khatmaCompletedPages()"
+                [max]="khatmaTotalPages"
+                aria-label="تقدم الختمة الحالية"
+              ></progress>
+            </div>
+
+            <span class="feature-action">
+              متابعة ختمتي
+              <svg lucideArrowUpLeft aria-hidden="true"></svg>
+            </span>
+          } @else {
+            <h3>ختم القرآن</h3>
+
+            <p>ابدأ رحلتك مع القرآن بخطة قراءة تناسب وقتك، وتابع تقدمك خطوة بخطوة.</p>
+
+            <span class="feature-action">
+              ابدأ ختمتك
+              <svg lucideArrowUpLeft aria-hidden="true"></svg>
+            </span>
+          }
         </div>
       </a>
 

@@ -1,7 +1,6 @@
 .surah-page {
   --surah-control-height: 42px;
   --surah-control-padding: 0 0.9rem;
-
   position: relative;
   padding: 3rem 0 5rem;
 }
@@ -84,7 +83,6 @@
   position: relative;
   max-width: 1140px;
   margin: 0 auto 1.15rem;
-  padding: 1.45rem 1.6rem 1.5rem;
   border-radius: 30px;
   color: #ffffff;
   background: linear-gradient(135deg, #103f31 0%, #092c23 100%);
@@ -104,13 +102,8 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0.5rem 1rem;
   border-radius: 999px;
-  color: var(--color-primary-dark);
-  background-color: rgba(243, 223, 140, 0.95);
   font-size: 0.88rem;
-  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -167,7 +160,6 @@
 .surah-hero h1.mushaf-page-title {
   font-family: var(--font-ui);
   font-size: clamp(1.8rem, 3.5vw, 2.8rem);
-  font-weight: 600;
   line-height: 1.5;
 }
 
@@ -188,9 +180,7 @@
   padding: 0.48rem 0.82rem;
   border-radius: 999px;
   color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.12);
   font-size: 0.88rem;
-  font-weight: 600;
   text-align: center;
   line-height: 1.45;
   white-space: nowrap;
@@ -299,11 +289,9 @@
   overflow: hidden;
   max-width: 1140px;
   margin: 0 auto;
-  padding: 1.45rem 1.65rem 1.65rem;
   border-radius: 26px;
   background-color: #fffefb;
   border: 1px solid var(--color-border);
-  box-shadow: 0 18px 44px rgba(15, 61, 46, 0.09);
 }
 
 .reading-card::before {
@@ -320,11 +308,8 @@
 .reading-header {
   position: relative;
   display: flex;
-  align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  padding-bottom: 0.95rem;
-  margin-bottom: 1.05rem;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -334,7 +319,6 @@
   gap: 0.45rem;
   color: var(--color-primary-dark);
   font-size: 1.06rem;
-  font-weight: 600;
 }
 
 .reading-header > div:first-child > span svg {
@@ -352,7 +336,6 @@
   margin-top: 0.18rem;
   color: var(--color-muted);
   font-size: 0.82rem;
-  font-weight: 600;
 }
 
 .reading-controls {
@@ -369,8 +352,8 @@
   gap: 0.3rem;
   padding: 0.3rem;
   border-radius: 999px;
-  background-color: #f8f5ec;
   border: 1px solid rgba(15, 61, 46, 0.08);
+  background: #f5f3ec;
 }
 
 .reading-mode-switch button,
@@ -446,9 +429,9 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.6rem;
-  border-radius: 22px;
-  background-color: #f8f5ec;
   border: 1px solid rgba(15, 61, 46, 0.08);
+  background: #f7f6f0;
+  border-radius: 16px;
 }
 
 .mushaf-page-nav.top {
@@ -495,44 +478,44 @@
   gap: 0.45rem;
   min-width: 0;
   white-space: nowrap;
+}
 
-  label,
-  .mushaf-page-total {
-    color: var(--color-primary-dark);
-    font-family: var(--font-ui);
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
+.mushaf-page-selector label,
+.mushaf-page-selector .mushaf-page-total {
+  color: var(--color-primary-dark);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
 
-  input {
-    box-sizing: border-box;
-    width: 65px;
-    height: 34px;
-    padding: 0.25rem;
-    border: 1px solid rgba(201, 162, 39, 0.4);
-    border-radius: 10px;
-    outline: none;
-    background-color: #ffffff;
-    color: var(--color-primary-dark);
-    font-family: var(--font-ui);
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-align: center;
-    direction: ltr;
-    appearance: textfield;
-    -moz-appearance: textfield;
+.mushaf-page-selector input {
+  box-sizing: border-box;
+  width: 65px;
+  height: 34px;
+  padding: 0.25rem;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 10px;
+  outline: none;
+  background-color: #ffffff;
+  color: var(--color-primary-dark);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  direction: ltr;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
 
-    &:focus {
-      border-color: var(--color-secondary);
-      box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.12);
-    }
+.mushaf-page-selector input:focus {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.12);
+}
 
-    &::-webkit-inner-spin-button,
-    &::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-  }
+.mushaf-page-selector input::-webkit-inner-spin-button,
+.mushaf-page-selector input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .basmalah {
@@ -544,6 +527,7 @@
   font-weight: 400;
   line-height: 2.1;
   text-align: center;
+  margin-block: 0.4rem 1.7rem;
 }
 
 .ayahs-list {
@@ -674,11 +658,8 @@
 
 @media (max-width: 900px) {
   .reading-header {
-    align-items: stretch;
     flex-direction: column;
     gap: 0.72rem;
-    padding-bottom: 0.8rem;
-    margin-bottom: 0.8rem;
   }
 
   .reading-controls {
@@ -704,7 +685,6 @@
   .surah-page {
     --surah-control-height: 40px;
     --surah-control-padding: 0 0.75rem;
-
     padding: 2rem 0 3.2rem;
   }
 
@@ -728,7 +708,6 @@
   }
 
   .surah-hero {
-    padding: 0.95rem 0.85rem 1rem;
     border-radius: 22px;
     margin-bottom: 0.85rem;
   }
@@ -739,8 +718,6 @@
   }
 
   .surah-hero .section-badge {
-    min-height: 38px;
-    padding: 0.38rem 0.72rem;
     font-size: 0.74rem;
   }
 
@@ -775,7 +752,6 @@
   }
 
   .reading-card {
-    padding: 0.95rem 0.9rem;
     border-radius: 22px;
   }
 
@@ -807,7 +783,6 @@
     grid-template-columns: 42px minmax(0, 1fr) 42px;
     gap: 0.42rem;
     padding: 0.45rem;
-    border-radius: 18px;
   }
 
   .mushaf-page-nav.top {
@@ -816,12 +791,12 @@
 
   .mushaf-page-selector {
     gap: 0.35rem;
+  }
 
-    input {
-      width: 60px;
-      height: 32px;
-      font-size: 0.8rem;
-    }
+  .mushaf-page-selector input {
+    width: 60px;
+    height: 32px;
+    font-size: 0.8rem;
   }
 
   .mushaf-page-nav.bottom {
@@ -856,9 +831,9 @@
   }
 
   .basmalah {
-    margin-bottom: 0.75rem;
     font-size: clamp(1.68rem, 7.8vw, 2.25rem);
     line-height: 1.72;
+    margin-bottom: 1.1rem;
   }
 
   .ayahs-list {
@@ -901,13 +876,13 @@
   .bottom-navigation > span {
     width: 160px;
   }
+
+  .mushaf-page-nav .mushaf-index-trigger span {
+    display: none;
+  }
 }
 
 @media (max-width: 520px) {
-  .surah-page {
-    padding-top: 1.45rem;
-  }
-
   .top-actions {
     gap: 0.48rem;
     margin-bottom: 0.65rem;
@@ -924,20 +899,11 @@
     font-size: 0.78rem;
   }
 
-  .surah-hero {
-    padding: 0.82rem 0.72rem 0.92rem;
-    margin-bottom: 0.7rem;
-    border-radius: 20px;
-  }
-
   .surah-hero-top {
-    align-items: center;
     gap: 0.48rem;
   }
 
   .surah-hero .section-badge {
-    min-height: 36px;
-    padding: 0.32rem 0.58rem;
     font-size: 0.7rem;
   }
 
@@ -966,11 +932,6 @@
     min-height: 40px;
     padding: 0.34rem 0.25rem;
     font-size: 0.6rem;
-  }
-
-  .reading-card {
-    padding: 0.85rem 0.75rem;
-    border-radius: 20px;
   }
 
   .reading-controls {
@@ -1019,17 +980,17 @@
 
   .mushaf-page-selector {
     gap: 0.3rem;
+  }
 
-    label,
-    .mushaf-page-total {
-      font-size: 0.72rem;
-    }
+  .mushaf-page-selector label,
+  .mushaf-page-selector .mushaf-page-total {
+    font-size: 0.72rem;
+  }
 
-    input {
-      width: 55px;
-      height: 32px;
-      font-size: 0.8rem;
-    }
+  .mushaf-page-selector input {
+    width: 55px;
+    height: 32px;
+    font-size: 0.8rem;
   }
 
   .ayah-line {
@@ -1108,8 +1069,8 @@
     transform: translate(-50%, -10px);
   }
 
-  .focus-exit-floating.visible {
-    transform: translate(-50%, 0);
+  .reading-mode-switch.khatma-focus-only {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1147,6 +1108,14 @@
     width: 14px;
     height: 14px;
   }
+
+  .mushaf-page-nav__center .mushaf-page-selector {
+    gap: 0.2rem;
+  }
+
+  .mushaf-page-nav__center .mushaf-page-selector input {
+    width: 47px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1170,6 +1139,7 @@
   gap: 0.65rem;
   min-width: 0;
 }
+
 .mushaf-page-nav .mushaf-index-trigger {
   display: inline-flex;
   align-items: center;
@@ -1177,10 +1147,12 @@
   padding: 0.4rem 0.75rem;
   border: 1px solid rgba(201, 162, 39, 0.45);
   border-radius: 999px;
-  background: var(--color-secondary-light);
   color: var(--color-primary-dark);
   white-space: nowrap;
+  background: #e8eee6;
+  border-color: rgba(15, 61, 46, 0.14);
 }
+
 .mushaf-index-trigger svg {
   width: 16px;
   height: 16px;
@@ -1192,6 +1164,7 @@
   z-index: 1100;
   isolation: isolate;
 }
+
 .mushaf-index-backdrop {
   position: absolute;
   inset: 0;
@@ -1200,6 +1173,7 @@
   background: rgba(7, 30, 25, 0.56);
   cursor: pointer;
 }
+
 .mushaf-index-drawer {
   position: absolute;
   inset-block: 0;
@@ -1212,6 +1186,7 @@
   font-family: var(--font-ui);
   animation: mushafDrawerIn 0.22s ease-out both;
 }
+
 @keyframes mushafDrawerIn {
   from {
     opacity: 0.75;
@@ -1222,6 +1197,7 @@
     transform: translateX(0);
   }
 }
+
 .mushaf-index-drawer__header {
   display: flex;
   align-items: flex-start;
@@ -1231,21 +1207,25 @@
   color: #fff;
   background: #07372c;
 }
+
 .mushaf-index-drawer__eyebrow {
   font-size: 0.72rem;
   font-weight: 600;
   color: #e6cc78;
 }
+
 .mushaf-index-drawer__header h2 {
   margin: 0.2rem 0;
   font-size: 1.35rem;
-  font-weight: 600;
+  font-weight: 700;
 }
+
 .mushaf-index-drawer__header p {
   margin: 0;
   font-size: 0.77rem;
   color: #e2eee8;
 }
+
 .mushaf-index-close {
   flex: 0 0 auto;
   width: 36px;
@@ -1256,6 +1236,7 @@
   color: #fff;
   cursor: pointer;
 }
+
 .mushaf-index-tabs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1265,6 +1246,7 @@
   border-radius: 15px;
   background: #f3efe3;
 }
+
 .mushaf-index-tabs button {
   min-height: 41px;
   border: 0;
@@ -1274,19 +1256,23 @@
   font: 600 0.85rem var(--font-ui);
   cursor: pointer;
 }
+
 .mushaf-index-tabs button.active {
   background: #fff;
   color: #07372c;
   box-shadow: 0 3px 12px rgba(15, 61, 46, 0.08);
 }
+
 .mushaf-index-tabs span {
   margin-inline-start: 0.3rem;
   font-size: 0.7rem;
   color: #8b8066;
 }
+
 .mushaf-index-search {
   padding: 0 1.15rem 0.85rem;
 }
+
 .mushaf-index-search label {
   display: block;
   margin-bottom: 0.4rem;
@@ -1294,6 +1280,7 @@
   font-size: 0.76rem;
   font-weight: 600;
 }
+
 .mushaf-index-search input {
   box-sizing: border-box;
   width: 100%;
@@ -1306,22 +1293,25 @@
   color: #07372c;
   font: 500 0.84rem var(--font-ui);
 }
+
 .mushaf-index-search input:focus {
   border-color: #c9a227;
   box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.14);
 }
+
 .mushaf-index-list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.2rem 1.15rem max(1.25rem, env(safe-area-inset-bottom));
+  scrollbar-gutter: stable;
 }
+
 .mushaf-index-item {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 58px;
   gap: 0.7rem;
   padding: 0.55rem 0.65rem;
   border: 0;
@@ -1332,12 +1322,15 @@
   font-family: var(--font-ui);
   cursor: pointer;
   transition: background 0.15s ease;
+  min-height: 62px;
 }
+
 .mushaf-index-item:hover,
 .mushaf-index-item:focus-visible {
   background: #f4f1e6;
   outline-color: #c9a227;
 }
+
 .mushaf-index-item__number {
   display: grid;
   place-items: center;
@@ -1350,65 +1343,67 @@
   font-size: 0.76rem;
   font-weight: 600;
 }
+
 .mushaf-index-item__name {
   flex: 1;
   min-width: 0;
   font-size: 0.88rem;
   font-weight: 600;
 }
+
 .mushaf-index-item__page {
   color: #7d877c;
   font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
 }
+
 .mushaf-index-item svg {
   width: 15px;
   height: 15px;
   color: #a58a39;
 }
+
 .mushaf-index-empty {
   padding: 1.5rem 0.5rem;
   color: #687a70;
   text-align: center;
   font-size: 0.85rem;
 }
+
 .surah-page.focus-mode .mushaf-index-layer {
   display: none;
 }
+
 @media (max-width: 768px) {
   .mushaf-page-nav__center {
     gap: 0.4rem;
   }
+
   .mushaf-page-nav .mushaf-index-trigger {
     width: auto;
     min-width: 34px;
     height: 34px;
     padding: 0 0.55rem;
   }
-  .mushaf-page-nav .mushaf-index-trigger span {
-    display: none;
-  }
 }
+
 @media (max-width: 390px) {
   .mushaf-page-nav__center {
     gap: 0.2rem;
   }
+
   .mushaf-page-nav .mushaf-index-trigger {
     padding: 0 0.4rem;
     min-width: 30px;
   }
-  .mushaf-page-nav__center .mushaf-page-selector {
-    gap: 0.2rem;
-  }
-  .mushaf-page-nav__center .mushaf-page-selector input {
-    width: 47px;
-  }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .mushaf-index-drawer {
     animation: none;
   }
+
   .mushaf-index-item {
     transition: none;
   }
@@ -1426,13 +1421,16 @@
   background: #f0f5ed;
   box-shadow: inset -3px 0 0 #0f3d2e;
 }
+
 .mushaf-index-item.is-current .mushaf-index-item__number {
   background: #dbe8da;
   color: #07372c;
 }
+
 .mushaf-index-item.is-current .mushaf-index-item__page {
   color: #245542;
 }
+
 .mushaf-index-item:focus-visible,
 .mushaf-index-close:focus-visible,
 .mushaf-index-tabs button:focus-visible,
@@ -1440,16 +1438,12 @@
   outline: 3px solid #c9a227;
   outline-offset: 2px;
 }
-.mushaf-index-list {
-  scrollbar-gutter: stable;
-}
-.mushaf-index-item {
-  min-height: 62px;
-}
+
 @media (max-width: 520px) {
   .mushaf-index-item {
     min-height: 58px;
   }
+
   .mushaf-index-item__name--surah {
     font-size: 1.2rem;
   }
@@ -1517,11 +1511,6 @@
   line-height: 1.8;
 }
 
-.reading-mode-switch,
-.reading-tools {
-  background: #f5f3ec;
-}
-
 .reading-mode-switch button.active {
   background: var(--color-primary);
   color: #fff;
@@ -1535,24 +1524,6 @@
 .ayahs-list {
   max-width: 990px;
   margin-inline: auto;
-}
-
-.basmalah {
-  margin-block: 0.4rem 1.7rem;
-}
-
-.mushaf-page-nav {
-  background: #f7f6f0;
-  border-radius: 16px;
-}
-
-.mushaf-page-nav .mushaf-index-trigger {
-  background: #e8eee6;
-  border-color: rgba(15, 61, 46, 0.14);
-}
-
-.mushaf-index-drawer__header h2 {
-  font-weight: 700;
 }
 
 .mushaf-index-item__name:not(.mushaf-index-item__name--surah) {
@@ -1575,10 +1546,6 @@
   .reading-header {
     margin-bottom: 1rem;
   }
-
-  .basmalah {
-    margin-bottom: 1.1rem;
-  }
 }
 
 @media (max-width: 520px) {
@@ -1587,10 +1554,13 @@
   }
 
   .surah-hero {
+    margin-bottom: 0.7rem;
+    border-radius: 20px;
     padding: 0.9rem 0.8rem 1rem;
   }
 
   .reading-card {
+    border-radius: 20px;
     padding: 0.95rem 0.78rem 1.25rem;
   }
 }
@@ -1602,23 +1572,23 @@
   transition:
     background-color 0.18s ease,
     box-shadow 0.18s ease;
-
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+  scroll-margin-block: 120px;
+}
 
-  &:hover {
-    background-color: rgba(201, 162, 39, 0.1);
-  }
+.selectable-ayah:hover {
+  background-color: rgba(201, 162, 39, 0.1);
+}
 
-  &.is-selected {
-    background-color: rgba(201, 162, 39, 0.22);
-    box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.1);
-  }
+.selectable-ayah.is-selected {
+  background-color: rgba(201, 162, 39, 0.22);
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.1);
+}
 
-  &:focus-visible {
-    outline: 2px solid var(--color-secondary);
-    outline-offset: 3px;
-  }
+.selectable-ayah:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1632,22 +1602,17 @@
   z-index: 1050;
   bottom: max(1.1rem, env(safe-area-inset-bottom));
   left: 50%;
-
   width: min(450px, calc(100% - 1.5rem));
   box-sizing: border-box;
   padding: 0.75rem 0.9rem;
-
   border: 1px solid rgba(201, 162, 39, 0.3);
   border-radius: 18px;
-
   background: rgba(255, 254, 250, 0.98);
   box-shadow:
     0 14px 40px rgba(7, 48, 36, 0.12),
     0 3px 12px rgba(7, 48, 36, 0.04);
-
   backdrop-filter: blur(16px);
   font-family: var(--font-ui);
-
   transform: translateX(-50%);
   animation: ayahToolbarIn 0.22s ease-out both;
 }
@@ -1657,9 +1622,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-
   margin-bottom: 0.55rem;
-
   color: var(--color-primary-dark);
   font-size: 0.78rem;
   font-weight: 700;
@@ -1695,23 +1658,17 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-
   min-height: 38px;
   padding: 0.45rem 0.75rem;
-
   border: 1px solid rgba(15, 61, 46, 0.09);
   border-radius: 11px;
-
   background: #f7f6f0;
   color: var(--color-primary-dark);
-
   font-family: var(--font-ui);
   font-size: 0.76rem;
   font-weight: 600;
   white-space: nowrap;
-
   cursor: pointer;
-
   transition:
     background-color 0.18s ease,
     transform 0.18s ease,
@@ -1744,23 +1701,17 @@
 
 .ayah-actions-toolbar__close {
   flex: 0 0 34px;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   width: 34px;
   height: 38px;
   padding: 0;
-
   border: 0;
   border-radius: 10px;
-
   background: transparent;
   color: var(--color-primary-dark);
-
   cursor: pointer;
-
   transition:
     background-color 0.18s ease,
     color 0.18s ease;
@@ -1796,10 +1747,8 @@
 @media (max-width: 520px) {
   .ayah-actions-toolbar {
     bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
-
     width: min(350px, calc(100% - 1.5rem));
     max-width: 100%;
-
     padding: 0.45rem 0.55rem;
     border-radius: 14px;
   }
@@ -1827,13 +1776,10 @@
     flex: 1;
     min-width: 0;
     min-height: 36px;
-
     flex-direction: row;
     gap: 0.22rem;
-
     padding: 0.3rem 0.25rem;
     border-radius: 8px;
-
     font-size: 0.64rem;
   }
 
@@ -1882,10 +1828,6 @@
   }
 }
 
-/* =========================================
-   Tafsir Bottom Sheet
-========================================= */
-
 .tafsir-layer {
   position: fixed;
   inset: 0;
@@ -1909,18 +1851,14 @@
   left: 50%;
   width: min(720px, 100%);
   max-height: min(85dvh, 800px);
-
   display: flex;
   flex-direction: column;
-
   overflow: hidden;
   border: 1px solid rgba(201, 162, 39, 0.2);
   border-bottom: 0;
   border-radius: 26px 26px 0 0;
-
   background: #fffdf8;
   box-shadow: 0 -18px 65px rgba(5, 31, 23, 0.18);
-
   transform: translateX(-50%);
   animation: tafsirSheetIn 0.25s ease-out both;
 }
@@ -2119,43 +2057,325 @@
   color: #0b6b4e;
   background: rgba(11, 107, 78, 0.09);
   border-color: rgba(11, 107, 78, 0.2);
-
-  svg {
-    fill: rgba(11, 107, 78, 0.16);
-    stroke: #0b6b4e;
-  }
-
-  &:hover {
-    background: rgba(11, 107, 78, 0.15);
-  }
 }
 
-.selectable-ayah {
-  scroll-margin-block: 120px;
+.ayah-actions-toolbar__buttons button.ayah-action-saved svg {
+  fill: rgba(11, 107, 78, 0.16);
+  stroke: #0b6b4e;
+}
+
+.ayah-actions-toolbar__buttons button.ayah-action-saved:hover {
+  background: rgba(11, 107, 78, 0.15);
 }
 
 .ayah-actions-toolbar__buttons button.ayah-action-bookmarked {
   color: #94762e;
   background: rgba(181, 154, 72, 0.12);
   border-color: rgba(181, 154, 72, 0.3);
+}
 
-  svg {
-    fill: rgba(181, 154, 72, 0.2);
-  }
+.ayah-actions-toolbar__buttons button.ayah-action-bookmarked svg {
+  fill: rgba(181, 154, 72, 0.2);
+}
 
-  &:hover {
-    background: rgba(181, 154, 72, 0.2);
-  }
+.ayah-actions-toolbar__buttons button.ayah-action-bookmarked:hover {
+  background: rgba(181, 154, 72, 0.2);
 }
 
 .selectable-ayah.is-bookmarked {
   background-color: rgba(201, 162, 39, 0.14);
   border-radius: 6px;
-
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
 .selectable-ayah.is-bookmarked.is-selected {
   background-color: rgba(201, 162, 39, 0.24);
+}
+
+.khatma-reading .surah-hero {
+  background: var(--color-primary);
+}
+
+.khatma-reader-progress {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 760px;
+  margin: 1.2rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: var(--font-ui);
+}
+
+.khatma-reader-progress__heading,
+.khatma-reader-progress__details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+}
+
+.khatma-reader-progress__heading {
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.khatma-reader-progress__heading strong {
+  color: var(--color-secondary-light);
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.khatma-reader-progress__track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.khatma-reader-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-secondary-light);
+  transition: width 0.25s ease;
+}
+
+.khatma-reader-progress__details {
+  color: #d5e5da;
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.khatma-reader-actions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-width: 760px;
+  margin: 1.1rem auto 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: #f7f6f0;
+  font-family: var(--font-ui);
+}
+
+.khatma-reader-actions__heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.khatma-reader-actions__heading > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.khatma-reader-actions__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #e8eee6;
+  color: var(--color-primary);
+}
+
+.khatma-reader-actions__icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+.khatma-reader-actions__heading h2 {
+  margin: 0;
+  color: var(--color-primary-dark);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.khatma-reader-actions__heading p {
+  margin: 0.15rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.khatma-reader-actions__count {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+.khatma-reader-button,
+.khatma-reader-return {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 11px;
+  color: #ffffff;
+  background: var(--color-primary);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.7;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.khatma-reader-button.secondary {
+  color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+.khatma-reader-return {
+  min-height: 40px;
+  color: var(--color-primary);
+  background: transparent;
+  border-color: var(--color-border);
+}
+
+.khatma-reader-button svg,
+.khatma-reader-return svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.4;
+}
+
+.khatma-reader-button:focus-visible,
+.khatma-reader-return:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.khatma-reader-hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.khatma-reader-status {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+
+.khatma-reader-status.completed {
+  color: var(--color-primary);
+  background: #e8eee6;
+}
+
+.khatma-reader-status.warning {
+  color: #80651c;
+  border-color: rgba(201, 162, 39, 0.28);
+  background: #f8efd7;
+}
+
+.surah-page.khatma-reading.focus-mode .mushaf-page-nav.bottom {
+  position: relative;
+  bottom: auto;
+  z-index: auto;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .khatma-reader-button:hover {
+    background: var(--color-primary-dark);
+  }
+
+  .khatma-reader-button.secondary:hover,
+  .khatma-reader-return:hover {
+    background: #e8eee6;
+  }
+}
+
+@media (max-width: 768px) {
+  .khatma-reader-progress {
+    margin-top: 1rem;
+    gap: 0.5rem;
+  }
+
+  .khatma-reader-progress__heading strong {
+    font-size: 1.25rem;
+  }
+
+  .khatma-reader-progress__details {
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .khatma-reader-actions {
+    gap: 0.65rem;
+    margin-top: 0.85rem;
+    padding: 0.8rem;
+    border-radius: 13px;
+  }
+
+  .khatma-reader-actions__heading {
+    gap: 0.5rem;
+  }
+
+  .khatma-reader-actions__icon {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .khatma-reader-actions__icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .khatma-reader-actions__heading h2 {
+    font-size: 0.9rem;
+  }
+
+  .khatma-reader-actions__heading p,
+  .khatma-reader-actions__count {
+    font-size: 0.7rem;
+  }
+
+  .khatma-reader-button,
+  .khatma-reader-return {
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .khatma-reader-progress__fill,
+  .khatma-reader-button,
+  .khatma-reader-return {
+    transition: none;
+  }
 }

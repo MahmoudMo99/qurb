@@ -54,6 +54,9 @@
                 >
                   <span class="more-link-icon" aria-hidden="true">
                     @switch (link.icon) {
+                      @case ('khatma') {
+                        <svg lucideBookMarked></svg>
+                      }
                       @case ('hadith') {
                         <svg lucideScrollText></svg>
                       }
@@ -113,7 +116,7 @@
 
       <ul class="mobile-links">
         @for (link of navLinks; track link.route) {
-          <li [class.mobile-links__secondary]="link.route === '/hadith'">
+          <li [class.mobile-links__secondary]="link.route === moreLinks[0].route">
             <a
               [routerLink]="link.route"
               routerLinkActive="active"
@@ -142,6 +145,10 @@
 
                   @case ('azkar') {
                     <svg lucideSparkles></svg>
+                  }
+
+                  @case ('khatma') {
+                    <svg lucideBookMarked></svg>
                   }
 
                   @case ('hadith') {

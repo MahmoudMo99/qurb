@@ -13,7 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   LucideArrowRight,
   LucideBookmark,
@@ -28,9 +28,20 @@ import {
   LucideRotateCcw,
   LucideX,
 } from '@lucide/angular';
-import { catchError, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
+
+import {
+  catchError,
+  distinctUntilChanged,
+  forkJoin,
+  map,
+  of,
+  switchMap,
+  tap,
+  type Subscription,
+} from 'rxjs';
 
 import { HotToastService } from '@ngxpert/hot-toast';
+import { KHATMA_TOTAL_PAGES } from '../../../../core/constants/khatma';
 import { FavoriteItem } from '../../../../core/models/favorite.model';
 import {
   OfficialQuranAyah,
@@ -41,13 +52,16 @@ import {
 } from '../../../../core/models/quran.model';
 import { FavoritesService } from '../../../../core/services/favorites';
 import { FocusModeService } from '../../../../core/services/focus-mode';
+import { KhatmaService } from '../../../../core/services/khatma';
 import { QuranService } from '../../../../core/services/quran';
 import { QuranBookmarkService } from '../../../../core/services/quran-bookmark';
 import { TafsirService } from '../../../../core/services/tafsir';
 import { createAyahFavoriteItem } from '../../../../core/utils/ayah-favorite';
+import { getLocalDateKey } from '../../../../core/utils/khatma-date';
 import { FavoriteButton } from '../../../../shared/components/favorite-button/favorite-button';
 import { PageState } from '../../../../shared/components/page-state/page-state';
 import { SkeletonCard } from '../../../../shared/components/skeleton-card/skeleton-card';
+
 type ReadingMode = 'surah' | 'mushaf';
 type MushafIndexTab = 'surahs' | 'juz';
 
@@ -82,6 +96,40 @@ interface TafsirPart {
 })
 export class SurahDetails implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  readonly isKhatmaReading = this.route.snapshot.data['khatmaReading'] === true;
+
+  private readonly khatmaService = this.isKhatmaReading ? inject(KhatmaService) : null;
+
+  private khatmaReaderSubscription: Subscription | null = null;
+  private readonly khatmaPlanId = signal<string | null>(null);
+
+  readonly khatmaTotalPages = KHATMA_TOTAL_PAGES;
+  readonly khatmaCompleted = signal(false);
+
+  readonly khatmaStorageError = computed(() => this.khatmaService?.storageError() ?? '');
+
+  readonly khatmaPlan = computed(() => {
+    const plan = this.khatmaService?.activePlan();
+
+    return plan && plan.id === this.khatmaPlanId() ? plan : null;
+  });
+
+  readonly khatmaCompletedPages = computed(() =>
+    this.khatmaCompleted() ? this.khatmaTotalPages : (this.khatmaPlan()?.completedThroughPage ?? 0),
+  );
+
+  readonly khatmaNextPage = computed(() => {
+    const plan = this.khatmaPlan();
+
+    return plan ? plan.completedThroughPage + 1 : null;
+  });
+
+  readonly khatmaProgressPercentage = computed(
+    () => (this.khatmaCompletedPages() / this.khatmaTotalPages) * 100,
+  );
+
   private readonly quranService = inject(QuranService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly viewportScroller = inject(ViewportScroller);
@@ -100,13 +148,18 @@ export class SurahDetails implements OnInit {
   private readonly focusTapMoveThreshold = 12;
 
   private focusControlsTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
   private focusPointerStart: { x: number; y: number } | null = null;
 
   readonly surah = signal<QuranSurahDetails | null>(null);
   readonly allSurahs = signal<QuranSurah[]>([]);
   readonly currentSurahNumber = signal(0);
   readonly fontSizeLevel = signal(this.getStoredFontSizeLevel());
-  readonly readingMode = signal<ReadingMode>(this.getStoredReadingMode());
+
+  readonly readingMode = signal<ReadingMode>(
+    this.isKhatmaReading ? 'mushaf' : this.getStoredReadingMode(),
+  );
+
   readonly currentMushafPage = signal(0);
   readonly isMushafIndexOpen = signal(false);
   readonly mushafIndexTab = signal<MushafIndexTab>('surahs');
@@ -114,6 +167,7 @@ export class SurahDetails implements OnInit {
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
   readonly requestedAyahNumber = signal<number | null>(null);
+
   private pendingAyahNavigation = false;
 
   readonly isFocusMode = this.focusModeService.isEnabled;
@@ -243,7 +297,10 @@ export class SurahDetails implements OnInit {
   });
 
   readonly canRetry = computed(() => {
+    if (this.isKhatmaReading) return true;
+
     const surahNumber = this.currentSurahNumber();
+
     return surahNumber >= 1 && surahNumber <= 114;
   });
 
@@ -288,12 +345,15 @@ export class SurahDetails implements OnInit {
     const firstAyah = this.officialMushafAyahs().find(
       (ayah) => ayah.page === this.currentMushafPage(),
     );
+
     return firstAyah ? { surah: firstAyah.sura_no, juz: firstAyah.jozz } : null;
   });
 
   readonly filteredMushafSurahs = computed(() => {
     const search = this.normalizeArabic(this.mushafIndexSearch()).replace(/\s+/g, '');
+
     if (!search) return this.mushafSurahOptions();
+
     return this.mushafSurahOptions().filter(
       (item) =>
         this.normalizeArabic(item.name).replace(/\s+/g, '').includes(search) ||
@@ -321,6 +381,7 @@ export class SurahDetails implements OnInit {
 
   readonly lastMushafPage = computed(() => {
     const pages = this.mushafPages();
+
     return pages[pages.length - 1] ?? null;
   });
 
@@ -487,6 +548,26 @@ export class SurahDetails implements OnInit {
     return this.currentMushafPageIndex() < this.totalMushafPages();
   });
 
+  readonly isCurrentKhatmaPageCompleted = computed(() => {
+    const page = this.currentMushafPage();
+
+    return this.isKhatmaReading && page > 0 && page <= this.khatmaCompletedPages();
+  });
+
+  readonly canRecordKhatmaPage = computed(() => {
+    const nextPage = this.khatmaNextPage();
+
+    return (
+      this.isKhatmaReading &&
+      !this.isLoading() &&
+      !this.errorMessage() &&
+      !this.khatmaStorageError() &&
+      nextPage !== null &&
+      this.currentMushafPage() === nextPage &&
+      this.officialCurrentPageAyahs().length > 0
+    );
+  });
+
   constructor() {
     effect(() => {
       const surah = this.surah();
@@ -510,6 +591,21 @@ export class SurahDetails implements OnInit {
     this.destroyRef.onDestroy(() => {
       this.leaveFocusModeSilently();
     });
+
+    if (this.isKhatmaReading) {
+      this.route.paramMap
+        .pipe(
+          map((params) => params.get('planId')),
+          distinctUntilChanged(),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe((planId) => {
+          this.khatmaPlanId.set(planId);
+          this.loadKhatmaReader();
+        });
+
+      return;
+    }
 
     this.quranService
       .getOfficialQuranData()
@@ -552,12 +648,14 @@ export class SurahDetails implements OnInit {
           if (!surahNumber || surahNumber < 1 || surahNumber > 114) {
             this.errorMessage.set('رقم السورة غير صحيح.');
             this.isLoading.set(false);
+
             return of(null);
           }
 
           return this.quranService.getSurahDetails(surahNumber).pipe(
             catchError(() => {
               this.errorMessage.set('تعذر تحميل السورة الآن، حاول مرة أخرى لاحقًا.');
+
               return of(null);
             }),
           );
@@ -586,6 +684,85 @@ export class SurahDetails implements OnInit {
       )
       .subscribe((ayahNumber) => {
         this.requestedAyahNumber.set(ayahNumber);
+      });
+  }
+
+  private loadKhatmaReader(): void {
+    this.khatmaReaderSubscription?.unsubscribe();
+
+    this.khatmaCompleted.set(false);
+    this.clearSelectedAyah();
+    this.closeAyahTafsir();
+    this.closeMushafIndex();
+    this.leaveFocusModeSilently();
+
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.surah.set(null);
+    this.currentSurahNumber.set(0);
+    this.currentMushafPage.set(0);
+
+    const plan = this.khatmaPlan();
+    const storageError = this.khatmaStorageError();
+
+    if (storageError) {
+      this.errorMessage.set(storageError);
+      this.isLoading.set(false);
+
+      return;
+    }
+
+    if (!plan) {
+      this.errorMessage.set('الختمة المطلوبة لم تعد متاحة.');
+      this.isLoading.set(false);
+
+      return;
+    }
+
+    if (getLocalDateKey() < plan.schedule.startDate) {
+      this.errorMessage.set('لم يحن موعد بداية خطة القراءة بعد.');
+      this.isLoading.set(false);
+
+      return;
+    }
+
+    const nextPage = plan.completedThroughPage + 1;
+
+    this.khatmaReaderSubscription = forkJoin({
+      ayahs: this.quranService.getOfficialQuranData(),
+      surahs: this.quranService.getSurahs(),
+    })
+      .pipe(
+        switchMap(({ ayahs, surahs }) => {
+          const firstAyah = ayahs.find((ayah) => ayah.page === nextPage);
+
+          if (!firstAyah) {
+            throw new Error('Invalid Khatma reading page.');
+          }
+
+          this.officialMushafAyahs.set(ayahs);
+          this.allSurahs.set(surahs);
+          this.currentSurahNumber.set(firstAyah.sura_no);
+
+          return this.quranService.getSurahDetails(firstAyah.sura_no);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (surah) => {
+          this.surah.set(surah);
+          this.currentMushafPage.set(nextPage);
+          this.isLoading.set(false);
+
+          afterNextRender(() => this.viewportScroller.scrollToPosition([0, 0]), {
+            injector: this.injector,
+          });
+        },
+        error: () => {
+          this.errorMessage.set('تعذر تحميل موضع قراءة الختمة. يرجى المحاولة مرة أخرى.');
+
+          this.isLoading.set(false);
+        },
       });
   }
 
@@ -641,6 +818,7 @@ export class SurahDetails implements OnInit {
       { injector: this.injector },
     );
   }
+
   @HostListener('window:keydown.escape')
   onEscape(): void {
     if (this.isTafsirOpen()) {
@@ -652,12 +830,18 @@ export class SurahDetails implements OnInit {
       this.closeMushafIndex();
       return;
     }
+
     if (this.isFocusMode()) {
       this.exitFocusMode();
     }
   }
 
   reloadSurah(): void {
+    if (this.isKhatmaReading) {
+      this.loadKhatmaReader();
+      return;
+    }
+
     const surahNumber = this.currentSurahNumber();
 
     if (surahNumber < 1 || surahNumber > 114) {
@@ -679,6 +863,7 @@ export class SurahDetails implements OnInit {
         },
         error: () => {
           this.errorMessage.set('تعذر تحميل السورة الآن، حاول مرة أخرى لاحقًا.');
+
           this.isLoading.set(false);
         },
       });
@@ -697,6 +882,8 @@ export class SurahDetails implements OnInit {
   }
 
   setReadingMode(mode: ReadingMode): void {
+    if (this.isKhatmaReading) return;
+
     this.clearSelectedAyah();
     this.closeMushafIndex();
     this.readingMode.set(mode);
@@ -719,6 +906,7 @@ export class SurahDetails implements OnInit {
 
   goToMushafPage(page: number): void {
     this.clearSelectedAyah();
+
     if (!Number.isInteger(page) || page < 1 || page > 604) {
       return;
     }
@@ -732,8 +920,55 @@ export class SurahDetails implements OnInit {
     this.scrollToReadingCard();
   }
 
+  goToKhatmaResumePage(): void {
+    const page = this.khatmaNextPage();
+
+    if (page === null || this.isLoading()) return;
+
+    this.closeMushafIndex();
+    this.closeAyahTafsir();
+    this.goToMushafPage(page);
+  }
+
+  recordKhatmaPage(): void {
+    const plan = this.khatmaPlan();
+    const page = this.currentMushafPage();
+    const service = this.khatmaService;
+
+    if (!plan || !service || !this.canRecordKhatmaPage()) {
+      return;
+    }
+
+    try {
+      const completedKhatma = service.recordReading(plan.id, page, page);
+
+      this.clearSelectedAyah();
+      this.closeAyahTafsir();
+
+      if (completedKhatma) {
+        this.khatmaCompleted.set(true);
+        this.leaveFocusModeSilently();
+
+        this.toastService.success('أتممت ختم القرآن الكريم، تقبّل الله منك.');
+
+        void this.router.navigate(['/khatma'], { replaceUrl: true }).catch(() => {
+          this.toastService.error('تعذر العودة إلى صفحة الختمة.');
+        });
+
+        return;
+      }
+
+      this.goToMushafPage(page + 1);
+    } catch (error) {
+      this.toastService.error(
+        error instanceof Error ? error.message : 'تعذر تسجيل تقدم القراءة. يرجى المحاولة مرة أخرى.',
+      );
+    }
+  }
+
   openMushafIndex(): void {
     if (!this.officialMushafAyahs().length) return;
+
     this.mushafIndexTab.set('surahs');
     this.mushafIndexSearch.set('');
     this.isMushafIndexOpen.set(true);
@@ -781,11 +1016,13 @@ export class SurahDetails implements OnInit {
 
   increaseFontSize(): void {
     const nextLevel = Math.min(this.fontSizeLevel() + 1, 2);
+
     this.updateFontSize(nextLevel);
   }
 
   decreaseFontSize(): void {
     const nextLevel = Math.max(this.fontSizeLevel() - 1, 0);
+
     this.updateFontSize(nextLevel);
   }
 
@@ -911,6 +1148,7 @@ export class SurahDetails implements OnInit {
     }
 
     clearTimeout(this.focusControlsTimeoutId);
+
     this.focusControlsTimeoutId = null;
   }
 
@@ -930,6 +1168,7 @@ export class SurahDetails implements OnInit {
     const pages = Array.from(new Set(surah.ayahs.map((ayah) => ayah.page))).sort((a, b) => a - b);
 
     const storedPage = this.getStoredMushafPage(surah.number);
+
     const initialPage = storedPage && pages.includes(storedPage) ? storedPage : pages[0];
 
     this.currentMushafPage.set(initialPage ?? 0);
@@ -948,6 +1187,8 @@ export class SurahDetails implements OnInit {
   }
 
   private saveCurrentMushafPage(page: number): void {
+    if (this.isKhatmaReading) return;
+
     const currentSurah = this.surah();
 
     if (!currentSurah) {
@@ -985,6 +1226,7 @@ export class SurahDetails implements OnInit {
 
     try {
       localStorage.setItem(this.fontSizeStorageKey, level.toString());
+
       localStorage.removeItem(this.oldFontSizeStorageKey);
     } catch {
       return;
@@ -1009,6 +1251,8 @@ export class SurahDetails implements OnInit {
   }
 
   private saveReadingMode(mode: ReadingMode): void {
+    if (this.isKhatmaReading) return;
+
     try {
       localStorage.setItem(this.readingModeStorageKey, mode);
     } catch {
@@ -1031,6 +1275,8 @@ export class SurahDetails implements OnInit {
   }
 
   private saveLastReadSurah(surah: QuranSurahDetails): void {
+    if (this.isKhatmaReading) return;
+
     const value = JSON.stringify({
       number: surah.number,
       name: surah.name,

@@ -116,7 +116,6 @@
 }
 
 .feature-card--hadith {
-  grid-column: span 2;
   background: #ffffff;
 }
 
@@ -216,6 +215,65 @@
   line-height: 1.95;
 }
 
+.khatma-card-progress {
+  display: grid;
+  gap: 0.5rem;
+
+  width: 100%;
+  min-width: 0;
+  margin-top: 1rem;
+}
+
+.khatma-card-progress-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  span {
+    color: #526b5b;
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  strong {
+    color: var(--color-primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.khatma-card-progress-track {
+  display: block;
+
+  width: 100%;
+  height: 7px;
+
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+
+  background: #d6e3d2;
+
+  &::-webkit-progress-bar {
+    background: #d6e3d2;
+    border-radius: 999px;
+  }
+
+  &::-webkit-progress-value {
+    background: var(--color-primary);
+    border-radius: 999px;
+  }
+
+  &::-moz-progress-bar {
+    background: var(--color-primary);
+    border-radius: 999px;
+  }
+}
+
 .feature-card--quran {
   h3 {
     font-size: clamp(1.6rem, 2.5vw, 2rem);
@@ -227,6 +285,21 @@
     color: #d9e5dc;
     font-size: 0.925rem;
     line-height: 1.95;
+  }
+}
+
+.feature-card--khatma {
+  background: #edf3e9;
+  border-color: #dce7d7;
+
+  .feature-icon {
+    color: var(--color-primary);
+    background: #dfeadd;
+    border-color: #d0dfcb;
+  }
+
+  &.has-active-khatma {
+    border-color: #c4d7bf;
   }
 }
 
@@ -290,6 +363,14 @@
       color: #947829;
     }
   }
+
+  .feature-card--khatma:hover {
+    border-color: #b5cbb0;
+
+    .feature-arrow {
+      color: var(--color-primary);
+    }
+  }
 }
 
 .feature-card:focus-visible {
@@ -348,8 +429,7 @@
     border-radius: 16px;
   }
 
-  .feature-card--quran,
-  .feature-card--hadith {
+  .feature-card--quran {
     grid-column: auto;
   }
 
